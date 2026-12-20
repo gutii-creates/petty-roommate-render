@@ -105,6 +105,9 @@ jobs:
           path: scenes
           merge-multiple: true
 
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
       - name: Concat video + mux audio final-mix.wav
         run: |
           ls -lh scenes/
