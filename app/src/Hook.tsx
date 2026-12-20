@@ -7,7 +7,6 @@ export const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 export const seg = (t: number, a: number, b: number) => clamp01((t - a) / (b - a));
 export const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
 export const easeInOut = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
-export const backOut = (x: number) => { const c = 0.65; const u = x - 1; return 1 + (c + 1) * u * u * u + c * u * u; };
 export const lerp = (a: number, b: number, x: number) => a + (b - a) * x;
 
 // glossy clay material
@@ -383,17 +382,17 @@ export const Hook: React.FC = () => {
   const t = frame / fps;
 
   // ----- MILO: chug 0-3.7, caught 3.7+ -----
-  const gulp = Math.max(0, Math.sin(t * 6.8)) * easeInOut(seg(t, 0, 0.4)) * (1 - easeInOut(seg(t, 3.25, 3.7)));
+  const gulp = (0.5 - 0.5 * Math.cos(t * 2.1)) * easeInOut(seg(t, 0, 0.6)) * (1 - easeInOut(seg(t, 3.25, 3.7))); // tegukan pelan, tanpa pantul
   const lower = easeInOut(seg(t, 3.7, 4.35));
-  const miloIdle = Math.sin(t * 2.2) * 0.012;
+  const miloIdle = 0; // idle bob dihilangkan total
   const tremble = 0; // tremble frekuensi tinggi dihapus: sumber jedak-jeduk
   const milo: Pose = {
-    x: 0.72 + tremble, y: 0.02 + miloIdle - gulp * 0.02, rotY: -0.18 + lower * 0.1,
-    squashX: 1 + gulp * 0.017, squashY: 1 - gulp * 0.02 + lower * 0.01,
-    headTilt: lerp(-0.42, 0.06, lower) + gulp * 0.025,
+    x: 0.72 + tremble, y: 0.02 + miloIdle, rotY: -0.18 + lower * 0.1,
+    squashX: 1, squashY: 1,
+    headTilt: lerp(-0.42, 0.06, lower) + gulp * 0.015,
     headTurn: lerp(0.1, -0.38, easeOut(seg(t, 3.75, 4.1))),
     eyeOpen: lerp(0.16, 1, easeInOut(seg(t, 3.6, 4.05))),
-    eyeScale: lerp(1, 1.18, backOut(seg(t, 3.6, 4.1))),
+    eyeScale: lerp(1, 1.18, easeInOut(seg(t, 3.6, 4.1))),
     pupilX: lerp(0, -0.05, seg(t, 3.75, 4.0)), pupilY: 0.01,
     browY: lerp(0.02, 0.13, seg(t, 3.7, 4.0)), browAngry: 0,
     mouth: t < 3.7 ? 'o' : t < 5.0 ? 'o' : 'grin',
@@ -405,7 +404,7 @@ export const Hook: React.FC = () => {
   const juice = lerp(0.92, 0.22, easeInOut(seg(t, 0.15, 3.6)));
   const bottlePos: [number, number, number] = [
     lerp(1.17, 1.42, lower),
-    lerp(0.76, 0.02, lower) + gulp * 0.015,
+    lerp(0.76, 0.02, lower),
     lerp(0.85, 0.78, lower),
   ];
   const bottleRotZ = lerp(1.95, 0.15, lower);
@@ -419,16 +418,15 @@ export const Hook: React.FC = () => {
   // ----- PIP: walks in 2.0-3.6, shock, then angry point -----
   const walkP = easeInOut(seg(t, 2.0, 3.6));
   const walking = easeInOut(seg(t, 2.0, 2.4)) * (1 - easeInOut(seg(t, 3.2, 3.6)));
-  const step = Math.sin(t * 7.5);
-  const shock = backOut(seg(t, 3.55, 4.05));
+  const step = Math.sin(t * 2.3); // ayun lengan jalan sangat pelan
+  const shock = easeInOut(seg(t, 3.55, 4.15));
   const angry = easeOut(seg(t, 4.8, 5.3));
-  const hop = Math.sin(seg(t, 3.55, 4.35) * Math.PI) * 0.07;
+  const hop = 0; // hop dihilangkan total
   const pip: Pose = {
     x: lerp(-2.5, -1.08, walkP),
-    y: 0.02 + Math.abs(step) * 0.035 * walking + hop + Math.sin(t * 2.6) * 0.01,
+    y: 0.02,
     rotY: lerp(0.55, 0.28, walkP),
-    squashX: 1 + Math.abs(step) * 0.015 * walking + Math.sin(seg(t, 4.05, 4.5) * Math.PI) * 0.03,
-    squashY: 1 - Math.abs(step) * 0.017 * walking - Math.sin(seg(t, 4.05, 4.5) * Math.PI) * 0.035,
+    squashX: 1, squashY: 1,
     headTilt: lerp(0.05, -0.14, shock) + angry * 0.22,
     headTurn: lerp(0.35, 0.12, walkP),
     eyeOpen: t < 3.6 ? 0.92 : lerp(0.92, 1, shock),
@@ -438,18 +436,17 @@ export const Hook: React.FC = () => {
     browAngry: angry,
     mouth: t < 3.6 ? 'smirk' : t < 4.8 ? 'o' : 'frown',
     mouthScale: lerp(0.9, 1.1, shock) - angry * 0.05,
-    armL: step * 0.45 * walking + (lerp(0, -0.25, shock) + angry * 0.1) * (1 - walking),
+    armL: step * 0.16 * walking + (lerp(0, -0.25, shock) + angry * 0.1) * (1 - walking),
     armLZ: lerp(0.3, 2.2, shock) - angry * 1.5,
-    armR: -step * 0.45 * walking + (lerp(0, -0.25, shock) + angry * 0.15) * (1 - walking),
+    armR: -step * 0.16 * walking + (lerp(0, -0.25, shock) + angry * 0.15) * (1 - walking),
     armRZ: lerp(0.3, 2.2, shock) - angry * 0.85,
-    legL: step * 0.55 * walking + angry * Math.max(0, Math.sin(t * 7)) * 0.08 * (1 - walking),
-    legR: -step * 0.55 * walking,
+    legL: 0.04, legR: -0.04, // kaki diam, tanpa foot-tap
   };
 
   // camera: slow push-in + shock shake
   const shake = 0; // camera shake dihapus, glide pelan saja
-  const camZ = lerp(8.2, 7.3, easeInOut(seg(t, 0, 7)));
-  const camX = lerp(0.55, 0.05, easeInOut(seg(t, 1.8, 4.2))) + shake;
+  const camZ = 7.6; // kamera diam total
+  const camX = 0.15 + shake;
   const camY = 1.38 + shake * 0.6;
 
   return (
