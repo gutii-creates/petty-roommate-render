@@ -3,25 +3,25 @@ import {AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig} from '
 import {ThreeCanvas} from '@remotion/three';
 import {Arm, Bottle, Brows, Clay, Eye, Kitchen, Leg, Milo, Mouth, Pip, Pose, easeInOut, easeOut, lerp, seg} from './Hook';
 
-// segment timing from Piper VO (segments.json) + 0.2s gaps, total 56.263s
+// segment timing from Piper VO video2 (audio2/segments.json) + 0.2s gaps, total 64.6s
 export const SEGS = [
-  {sp: 0, start: 0, dur: 5.213, text: 'My roommate drank my orange juice straight from the bottle every night. Not a glass. The bottle. Lips on it.'},
-  {sp: 0, start: 5.413, dur: 5.561, text: 'I would open the fridge every morning to one sad drop left. I labeled it. I hid it behind the milk. Nothing worked.'},
-  {sp: 1, start: 11.174, dur: 4.613, text: 'Straight from the bottle is not sharing. That is claiming territory with germs.'},
-  {sp: 2, start: 15.987, dur: 5.101, text: 'One drop left is actually evil. He knew exactly what he was doing.'},
-  {sp: 0, start: 21.288, dur: 4.215, text: 'So I stopped arguing. I started coughing. Loudly. Right next to the fridge.'},
-  {sp: 0, start: 25.703, dur: 4.996, text: 'Then I licked the rim of my jam jar in front of him, and scooped peanut butter with my finger. Slowly.'},
-  {sp: 0, start: 30.899, dur: 3.359, text: 'Real petty roommate story. Follow, because the update is better.'},
-  {sp: 3, start: 34.458, dur: 3.766, text: 'You did not set a boundary. You became the boundary.'},
-  {sp: 0, start: 38.424, dur: 6.285, text: 'Two days later, he bought labels, tape, and a marker. He split the fridge shelves himself and said, quote, for hygiene.'},
-  {sp: 0, start: 44.909, dur: 5.209, text: 'He has not touched my juice since. He still thinks it was his idea. My shelf is now a germ free kingdom.'},
-  {sp: 0, start: 50.318, dur: 4.745, text: 'So tell me your theory. Was that revenge, or was that education? Drop it in the comments.'},
+  {sp: 0, start: 0, dur: 6.293, text: "My roommate's alarm goes off at 4 AM every day. He sleeps through it. I don't. Beep. Beep. Beep. Through the wall."},
+  {sp: 0, start: 6.493, dur: 5.96, text: 'I knocked. I texted him. I left sticky notes on his door. He said he needed it for his morning run. He has never run.'},
+  {sp: 1, start: 12.653, dur: 4.392, text: 'An alarm you sleep through is not an alarm. It is a weapon aimed at your roommate.'},
+  {sp: 2, start: 17.245, dur: 6.8, text: 'Four AM is not morning. That is still legally night. He knew exactly what he was doing.'},
+  {sp: 0, start: 24.245, dur: 5.279, text: 'So I stopped complaining. I bought ten tiny alarm clocks. Then I hid them all over his room.'},
+  {sp: 0, start: 29.724, dur: 5.886, text: 'One under his pillow. One inside his shoe. One taped behind his headboard. Each one set fifteen minutes apart.'},
+  {sp: 0, start: 35.81, dur: 3.29, text: 'Real petty roommate story. Follow, because the update is better.'},
+  {sp: 3, start: 39.3, dur: 3.916, text: 'You did not fight the alarm. You became the alarm.'},
+  {sp: 0, start: 43.416, dur: 6.664, text: 'At 4 AM, his alarm rang. Then mine. Then mine again. By five thirty, he was awake, hunting clocks like buried treasure.'},
+  {sp: 0, start: 50.28, dur: 7.496, text: 'That night, he deleted his 4 AM alarm himself, and said, quote, for sleep hygiene. Silence. Beautiful, beautiful silence.'},
+  {sp: 0, start: 57.976, dur: 5.824, text: 'So tell me your theory. Was he really a deep sleeper, or was that alarm his revenge? Drop it in the comments.'},
 ];
-export const TOTAL = 56.263;
+export const TOTAL = 64.6;
 const SPEAKERS = [
-  {user: 'u/PettyFridgeOwner', color: '#f5821f', accent: '#0e7c86'},
-  {user: 'u/ShelfJustice99', color: '#a8d93a', accent: '#d93a3a'},
-  {user: 'u/GermTheoryGal', color: '#f06bb4', accent: '#f4d35e'},
+  {user: 'u/AlarmClockAvenger', color: '#f5821f', accent: '#0e7c86'},
+  {user: 'u/SnoozeButtonSam', color: '#a8d93a', accent: '#d93a3a'},
+  {user: 'u/FourAMClub', color: '#f06bb4', accent: '#f4d35e'},
   {user: 'u/ColdCaseCarl', color: '#3a6bd9', accent: '#8a5a3b'},
 ];
 
@@ -488,19 +488,215 @@ const MorningKitchen: React.FC<{flip?:boolean; bright?:boolean}> = ({flip=false,
     </mesh>
   </group>
 );
+
+// ---------- video2 props ----------
+const AlarmClock: React.FC<{pos:[number,number,number]; color?:string; s?:number; rotZ?:number}> =
+({pos,color='#e23b3b',s=1,rotZ=0}) => (
+  <group position={pos} rotation={[0,0,rotZ]} scale={s}>
+    <mesh rotation={[Math.PI/2,0,0]} castShadow><cylinderGeometry args={[0.34,0.34,0.16,28]} /><Clay color={color} rough={0.35} /></mesh>
+    <mesh position={[0,0,0.09]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[0.28,0.28,0.03,28]} /><Clay color="#fff6e8" rough={0.5} /></mesh>
+    {/* hands pointing exactly 4:00 — minute up, hour to 4 */}
+    <B pos={[0,0.11,0.12]} size={[0.04,0.22,0.02]} color="#26355e" />
+    <group position={[0,0,0.12]} rotation={[0,0,-2.094]}>
+      <B pos={[0,0.08,0]} size={[0.055,0.16,0.02]} color="#26355e" />
+    </group>
+    {[0,1,2,3].map((i)=>(
+      <mesh key={i} position={[Math.sin(i*Math.PI/2)*0.23,Math.cos(i*Math.PI/2)*0.23,0.115]}>
+        <sphereGeometry args={[0.022,10,8]} /><Clay color="#26355e" /></mesh>
+    ))}
+    <mesh position={[0,0,0.13]}><sphereGeometry args={[0.045,12,10]} /><Clay color="#e23b3b" /></mesh>
+    {[-1,1].map((sd)=>(
+      <group key={sd}>
+        <mesh position={[sd*0.26,0.34,0]} rotation={[0,0,sd*-0.5]} castShadow>
+          <sphereGeometry args={[0.14,16,12]} /><Clay color="#f4c542" rough={0.3} /></mesh>
+        <Cy pos={[sd*0.2,-0.42,0]} r={0.035} h={0.2} color="#26355e" rot={[0,0,sd*0.35]} />
+      </group>
+    ))}
+  </group>
+);
+const BeepRings: React.FC<{pos:[number,number,number]}> = ({pos}) => (
+  <group position={pos}>
+    {[0.55,0.8].map((r)=>(
+      <mesh key={r} rotation={[0,0,0.6]}>
+        <torusGeometry args={[r,0.028,8,32,Math.PI*0.9]} />
+        <meshBasicMaterial color="#ffd23e" />
+      </mesh>
+    ))}
+  </group>
+);
+const Phone: React.FC<{pos:[number,number,number]; rotZ?:number}> = ({pos,rotZ=0}) => (
+  <group position={pos} rotation={[0,0,rotZ]}>
+    <B pos={[0,0,0]} size={[0.42,0.8,0.07]} color="#26355e" rough={0.3} />
+    <mesh position={[0,0.03,0.045]}><planeGeometry args={[0.34,0.66]} />
+      <meshStandardMaterial color="#bfe8ff" emissive="#7fc4e8" emissiveIntensity={0.7} roughness={0.3} /></mesh>
+    <B pos={[0,0.18,0.06]} size={[0.24,0.09,0.02]} color="#e23b3b" />
+    <B pos={[0,-0.05,0.06]} size={[0.24,0.05,0.02]} color="#ffffff" />
+    <B pos={[0,-0.2,0.06]} size={[0.24,0.05,0.02]} color="#ffffff" />
+  </group>
+);
+const Sticky: React.FC<{pos:[number,number,number]; color:string; rotZ:number}> = ({pos,color,rotZ}) => (
+  <B pos={pos} size={[0.34,0.34,0.02]} color={color} rot={[0,0,rotZ]} rough={0.85} />
+);
+const Shoe: React.FC<{pos:[number,number,number]}> = ({pos}) => (
+  <group position={pos}>
+    <B pos={[0,0.08,0]} size={[0.85,0.16,0.42]} color="#ffffff" rough={0.6} />
+    <mesh position={[-0.08,0.3,0]} scale={[1.5,0.75,0.85]} castShadow>
+      <sphereGeometry args={[0.3,20,14]} /><Clay color="#3a6bd9" rough={0.55} /></mesh>
+    <B pos={[-0.32,0.42,0]} size={[0.3,0.3,0.36]} color="#2e55b0" rough={0.6} />
+    {[0.05,0.2,0.35].map((x)=>(<B key={x} pos={[x,0.48,0]} size={[0.07,0.05,0.3]} color="#ffffff" />))}
+  </group>
+);
+const ClockBox: React.FC<{pos:[number,number,number]}> = ({pos}) => (
+  <group position={pos}>
+    <B pos={[0,0,0]} size={[1.5,0.85,0.9]} color="#c98d54" rough={0.85} />
+    <B pos={[0,0.46,0]} size={[1.56,0.1,0.96]} color="#b57a42" rough={0.85} />
+    <AlarmClock pos={[-0.38,0.72,0.1]} s={0.62} color="#e23b3b" />
+    <AlarmClock pos={[0.34,0.74,-0.05]} s={0.62} color="#2e7d74" rotZ={0.12} />
+  </group>
+);
+// bed in front of a sleeper: blanket covers body, head stays visible
+const Blanket: React.FC<{x:number; color:string; stripe:string}> = ({x,color,stripe}) => (
+  <group position={[x,-1.28,0.75]}>
+    <B pos={[0,0.42,0]} size={[1.7,0.85,0.85]} color={color} rough={0.92} />
+    <B pos={[0,0.8,0.05]} size={[1.72,0.14,0.88]} color={stripe} rough={0.92} />
+    <B pos={[0,0.12,0.46]} size={[1.5,0.3,0.04]} color={stripe} rough={0.92} />
+  </group>
+);
+const Pillow: React.FC<{x:number; y?:number}> = ({x,y=-0.62}) => (
+  <B pos={[x,y,-0.25]} size={[1.15,0.42,0.55]} color="#ffffff" rot={[0,0,0.05]} rough={0.95} />
+);
+const Zzz: React.FC<{pos:[number,number,number]}> = ({pos}) => (
+  <group position={pos}>
+    {[0,1,2].map((i)=>(
+      <group key={i} position={[i*0.24,i*0.26,0]} scale={0.7+i*0.35}>
+        <B pos={[0,0.11,0]} size={[0.3,0.07,0.03]} color="#bfe8ff" />
+        <B pos={[0,0,0]} size={[0.3,0.07,0.03]} color="#bfe8ff" rot={[0,0,-0.85]} />
+        <B pos={[0,-0.11,0]} size={[0.3,0.07,0.03]} color="#bfe8ff" />
+      </group>
+    ))}
+  </group>
+);
+
+// ---------- tidur rebahan: horizontal di kasur, mata tertutup, selimut ----------
+// Kepala di kiri (rotZ positif memiringkan badan ke kiri), kaki ke kanan tertutup selimut.
+const LyingBed: React.FC<{x:number; color:string; stripe:string; headboard?:string}> = ({x,color,stripe,headboard='#6b4a8a'}) => (
+  <group position={[x,0,0.3]}>
+    <B pos={[-1.02,-0.55,-0.18]} size={[0.2,1.3,1.0]} color={headboard} />
+    <B pos={[0,-0.98,0]} size={[2.15,0.34,1.05]} color="#f2e8ff" rough={0.9} />
+    <B pos={[-0.68,-0.7,-0.05]} size={[0.78,0.3,0.9]} color="#ffffff" rough={0.95} />
+    {/* selimut menutupi badan bawah sampai kaki */}
+    <B pos={[0.42,-0.92,0.14]} size={[1.25,0.34,1.02]} color={color} rough={0.92} />
+    <B pos={[-0.16,-0.78,0.16]} size={[0.16,0.14,1.04]} color={stripe} rough={0.92} />
+  </group>
+);
+const Sleeper: React.FC<{who:'pip'|'milo'; p:Pose; x:number; y?:number; rotZ?:number; s?:number; t:number; waking?:boolean}> =
+({who,p,x,y=-0.3,rotZ=1.32,s=0.88,t,waking=false}) => {
+  const breath = 1 + 0.014 * Math.sin(t * 1.35); // napas pelan saja, tanpa pantulan
+  const pose = {...p, x:0, y:0, rotY:0, eyeOpen: waking ? p.eyeOpen : Math.min(p.eyeOpen,0.08),
+    armL: waking ? p.armL : 0.25, armR: waking ? p.armR : 0.25, armLZ: waking ? p.armLZ : 0.18, armRZ: waking ? p.armRZ : 0.18};
+  return (
+    <group position={[x,y,0.38]} rotation={[0,0,rotZ]} scale={[s,s*breath,s]}>
+      {who === 'pip' ? <Pip p={pose} /> : <Milo p={pose} />}
+    </group>
+  );
+};
+
+// ---------- video2 backdrops (location changes every scene) ----------
+const NightBedroom: React.FC<{wall:string; blanket:string; stripe:string; curtain:string; poster:[string,string]}> =
+({wall,blanket,stripe,curtain,poster}) => (
+  <group>
+    <Room wall={wall} floor="#4a3a5e" rug="#5e4a7a" trim="#372a47" />
+    <Win x={1.55} sky="#1d2a52" glow="#16223f" curtain={curtain} />
+    <Pic x={-1.5} y={2.65} c1={poster[0]} c2={poster[1]} />
+    <Shelf x={-1.3} y={1.55} />
+    {/* stars outside feel: small dots on wall side */}
+    {[[-0.4,3.3],[0.2,3.55],[0.75,3.25]].map(([x,y],i)=>(
+      <mesh key={i} position={[x,y,-2.15]}><sphereGeometry args={[0.045,10,8]} />
+        <meshStandardMaterial color="#fff3c4" emissive="#ffd98a" emissiveIntensity={1.6} /></mesh>
+    ))}
+    {/* nightstand */}
+    <group position={[2.0,-1.28,-1.25]}>
+      <B pos={[0,0.42,0]} size={[0.85,0.85,0.8]} color="#6b4a8a" />
+      <B pos={[0,0.62,0.42]} size={[0.65,0.3,0.04]} color="#54386e" />
+      <mesh position={[0,0.62,0.46]}><sphereGeometry args={[0.06,12,10]} /><Clay color="#f4d35e" /></mesh>
+    </group>
+    <Plant x={-2.1} s={0.8} />
+  </group>
+);
+const Hallway: React.FC = () => (
+  <group>
+    <Room wall="#e8dcc8" floor="#8a6a4a" rug="#b5443c" trim="#c9b896" />
+    {/* Milo's door center-right with sticky notes */}
+    <group position={[1.05,0.3,-2.18]}>
+      <B pos={[0,0,0]} size={[1.5,3.6,0.12]} color="#7a4a2b" />
+      <B pos={[0,0.75,0.08]} size={[1.15,1.7,0.05]} color="#8a5a3b" />
+      <B pos={[0,-1.05,0.08]} size={[1.15,1.2,0.05]} color="#8a5a3b" />
+      <mesh position={[-0.55,0,0.14]}><sphereGeometry args={[0.09,14,10]} /><Clay color="#f4c542" rough={0.3} /></mesh>
+    </group>
+    {/* Pip's door left, slightly open glow */}
+    <group position={[-1.75,0.3,-2.18]}>
+      <B pos={[0,0,0]} size={[1.3,3.6,0.12]} color="#2e7d74" />
+      <B pos={[0,0.75,0.08]} size={[0.98,1.7,0.05]} color="#359488" />
+      <mesh position={[0.45,0,0.14]}><sphereGeometry args={[0.09,14,10]} /><Clay color="#f4c542" rough={0.3} /></mesh>
+      <B pos={[0.72,-0.2,0.1]} size={[0.1,3.2,0.05]} color="#ffd98a" />
+    </group>
+    <Pic x={-0.15} y={2.9} c1="#f7ead0" c2="#e2725b" w={0.62} />
+    <FloorLamp x={2.25} shade="#f4d35e" />
+    <Plant x={-2.35} s={0.85} />
+  </group>
+);
+const DawnBedroom: React.FC = () => (
+  <group>
+    <Room wall="#f2c9a8" floor="#7a5a6e" rug="#c98a6a" trim="#5e4453" />
+    <Win x={1.55} sky="#ffb37a" glow="#ffcf9e" curtain="#e2725b" />
+    <Pic x={-1.5} y={2.65} c1="#cdbcf0" c2="#7a4fd0" />
+    <Shelf x={-1.3} y={1.55} />
+    <group position={[2.0,-1.28,-1.25]}>
+      <B pos={[0,0.42,0]} size={[0.85,0.85,0.8]} color="#8a5a3b" />
+      <B pos={[0,0.62,0.42]} size={[0.65,0.3,0.04]} color="#6f4527" />
+    </group>
+    <Plant x={-2.1} s={0.8} />
+  </group>
+);
+const DayBedroom: React.FC = () => (
+  <group>
+    <Room wall="#d9c8f0" floor="#8a6a9a" rug="#a88ac8" trim="#6e5482" />
+    <Win x={1.55} sky="#a8d8f0" glow="#cfeaf8" curtain="#7a4fd0" />
+    <Pic x={-1.5} y={2.65} c1="#f2c6de" c2="#f4d35e" />
+    <Shelf x={-1.3} y={1.55} />
+    <group position={[2.0,-1.28,-1.25]}>
+      <B pos={[0,0.42,0]} size={[0.85,0.85,0.8]} color="#8a5a3b" />
+      <B pos={[0,0.62,0.42]} size={[0.65,0.3,0.04]} color="#6f4527" />
+    </group>
+    {/* empty made bed — Milo is out */}
+    <group position={[1.15,-1.28,-1.45]}>
+      <B pos={[-1.05,0.8,0]} size={[0.24,1.7,1.1]} color="#6b4a8a" />
+      <B pos={[0,0.4,0]} size={[2.3,0.5,1.2]} color="#f2e8ff" rough={0.9} />
+      <B pos={[0.25,0.56,0.05]} size={[1.9,0.3,1.26]} color="#7a4fd0" rough={0.9} />
+      <B pos={[-0.7,0.74,0]} size={[0.8,0.3,0.95]} color="#ffffff" rough={0.95} />
+    </group>
+    <Plant x={-2.1} s={0.8} />
+  </group>
+);
+const SplitWall: React.FC = () => (
+  <group position={[0.08,0.9,-0.9]}>
+    <B pos={[0,0,0]} size={[0.34,4.6,0.5]} color="#8a7a9e" rough={0.9} />
+    <B pos={[0,2.32,0]} size={[0.5,0.16,0.66]} color="#6e5f82" />
+  </group>
+);
 const Backdrop: React.FC<{idx:number}> = ({idx}) => {
   switch (idx) {
-    case 0: return <Kitchen fridgeGlow={1} />;                       // dapur kulkas (hook)
-    case 1: return <MorningKitchen />;                               // dapur pagi, sudut beda
+    case 0: return <NightBedroom wall="#3d4a7a" blanket="#2e7d74" stripe="#f4d35e" curtain="#26355e" poster={['#bfe3f2','#e2725b']} />; // kamar Pip malam
+    case 1: return <Hallway />;                                            // lorong pintu Milo
     case 2: return <LivingRoom wall="#bfe0d4" sofa="#2e7d74" cushion="#3f9a8d" rug="#e2725b" sky="#a8d8f0" curtain="#f4d35e" lamp="#f4d35e" />; // ruang tamu
-    case 3: return <Bedroom />;                                      // kamar tidur
-    case 4: return <Dining />;                                       // meja makan
-    case 5: return <MorningKitchen flip />;                          // dapur pagi sisi lain
-    case 6: return <LivingRoom wall="#f6d9b8" sofa="#c65a3a" cushion="#d97a52" rug="#2e7d74" sky="#ffd9a0" curtain="#2e7d74" lamp="#e2725b" />; // ruang tamu hangat
-    case 7: return <Detective />;                                    // gelap + lampu meja
-    case 8: return <Kitchen fridgeGlow={1} />;                       // kulkas label
-    case 9: return <MorningKitchen bright />;                        // dapur cerah
-    default: return <LivingRoom wall="#d9c8f0" sofa="#6a4fa3" cushion="#8266bd" rug="#f4d35e" sky="#2a3a6e" curtain="#f06bb4" lamp="#f4a9c8" />; // ruang tamu malam
+    case 3: return <Bedroom />;                                            // kamar komentator
+    case 4: return <MorningKitchen />;                                     // dapur pagi, kotak alarm
+    case 5: return <DayBedroom />; // kamar Milo SIANG, Milo pergi — Pip tanam alarm
+    case 6: return <LivingRoom wall="#f6d9b8" sofa="#c65a3a" cushion="#d97a52" rug="#2e7d74" sky="#ffd9a0" curtain="#2e7d74" lamp="#e2725b" />; // CTA ruang tamu hangat
+    case 7: return <Detective />;                                          // ruangan detektif
+    case 8: return <DawnBedroom />;                                        // kamar Milo subuh
+    case 9: return <NightBedroom wall="#3d4a7a" blanket="#2e7d74" stripe="#f4d35e" curtain="#26355e" poster={['#bfe3f2','#e2725b']} />; // kamar Pip tenang
+    default: return <LivingRoom wall="#f6e3c8" sofa="#2e7d74" cushion="#3f9a8d" rug="#f4d35e" sky="#bfe8ff" curtain="#e2725b" lamp="#f4d35e" />; // ruang tamu PAGI penutup
   }
 };
 
@@ -508,172 +704,145 @@ const Backdrop: React.FC<{idx:number}> = ({idx}) => {
 const Scene: React.FC<{t: number}> = ({t}) => {
   const idx = Math.max(0, SEGS.findIndex((s, i) => t < (SEGS[i + 1]?.start ?? TOTAL)));
   const lt = t - SEGS[idx].start;
-  const dur = SEGS[idx].dur + 0.2;
   let pip = blink(base(t, -1.05), t);
   let milo = blink(base(t, 0.85), t + 1);
-  milo = {...milo, eyeOpen: Math.min(milo.eyeOpen, 0.55)}; // sleepy default
-  let showPip = true, showMilo = true, commenter = 0;
-  let bottle: {juice: number; pos: [number, number, number]; rotZ: number; rotX: number} | null = null;
+  milo = {...milo, eyeOpen: Math.min(milo.eyeOpen, 0.55)};
+  let showPip = true, showMilo = true;
   const extras: React.ReactNode[] = [];
-  let camX = 0, camY = 1.38, camZ = 7.6;
+  let camX = 0; const camZ = 7.45;
 
   if (idx === 0) {
-    // hook chug, Pip walks in, shock (compressed hook test)
-    const gulp = (0.5 - 0.5 * Math.cos(lt * 2.1)) * easeInOut(seg(lt, 0, 0.6)) * (1 - easeInOut(seg(lt, 2.3, 2.7)));
-    const lower = easeInOut(seg(lt, 2.7, 3.25));
-    milo = {...milo, x: 0.72, rotY: -0.18, squashX: 1, squashY: 1,
-      headTilt: lerp(-0.42, 0.06, lower) + gulp * 0.015, headTurn: lerp(0.1, -0.38, easeOut(seg(lt, 2.75, 3.1))),
-      eyeOpen: lerp(0.16, 1, easeInOut(seg(lt, 2.6, 3.1))),
-      eyeScale: lerp(1, 1.18, easeInOut(seg(lt, 2.6, 3.2))), browY: lerp(0.02, 0.13, seg(lt, 2.7, 3.0)),
-      mouth: lt < 4.0 ? 'o' : 'grin', mouthScale: 0.75,
-      armRZ: lerp(-1.95, 0.4, lower), armR: lerp(-0.35, -0.55, lower)};
-    bottle = {juice: lerp(0.92, 0.2, easeInOut(seg(lt, 0.1, 2.6))),
-      pos: [lerp(1.17, 1.42, lower), lerp(0.76, 0.02, lower), 0.85],
-      rotZ: lerp(1.95, 0.15, lower), rotX: lerp(-0.35, 0.1, lower)};
-    const walkP = easeInOut(seg(lt, 1.3, 2.7));
-    const walking = easeInOut(seg(lt, 1.3, 1.7)) * (1 - easeInOut(seg(lt, 2.3, 2.7)));
-    const step = Math.sin(lt * 2.3);
-    const shock = easeInOut(seg(lt, 2.65, 3.25));
-    const angry = easeOut(seg(lt, 3.9, 4.4));
-    pip = {...pip, x: lerp(-2.5, -1.08, walkP), rotY: lerp(0.55, 0.28, walkP),
-      y: 0.02,
-      eyeScale: lerp(1, 1.2, shock) - angry * 0.1,
-      browY: lerp(0, 0.14, shock) - angry * 0.16, browAngry: angry,
-      mouth: lt < 2.7 ? 'smirk' : lt < 3.9 ? 'o' : 'frown',
-      mouthScale: lerp(0.9, 1.1, shock) - angry * 0.05,
-      armL: step * 0.16 * walking, armR: -step * 0.16 * walking,
-      armLZ: lerp(0.3, 2.2, shock) - angry * 1.5, armRZ: lerp(0.3, 2.2, shock) - angry * 0.85,
-      legL: 0.04, legR: -0.04};
-    camX = 0.15;
-    camZ = 7.45;
+    // hook: Pip awake in bed, Milo asleep other side, alarm ringing between
+    const wake = easeInOut(seg(lt, 1.6, 2.6));
+    pip = talk({...pip, x: -0.88, y: -0.32, rotY: 0.3,
+      eyeOpen: lerp(0.15, 1, wake), eyeScale: lerp(1, 1.22, wake),
+      browY: lerp(0, 0.14, wake), browAngry: easeInOut(seg(lt, 3.2, 4.2)) * 0.8,
+      mouth: lt < 2.4 ? 'closed' : 'frown', mouthScale: 1.05,
+      armLZ: 1.5, armRZ: 1.5, armL: -0.4, armR: -0.4}, t, lt > 2.6);
+    milo = {...milo, eyeOpen: 0.05, mouth: 'o', mouthScale: 0.5, headTilt: 0.05, armLZ: 0.45, armRZ: 0.45};
+    showMilo = false; // Milo REBAHAN tidur nyenyak, mata tertutup
+    extras.push(<SplitWall key="wall" />);
+    extras.push(<Pillow key="pp" x={-0.95} />);
+    extras.push(<Blanket key="bp" x={-0.95} color="#2e7d74" stripe="#f4d35e" />);
+    extras.push(<LyingBed key="bedm" x={1.18} color="#7a4fd0" stripe="#f06bb4" />);
+    extras.push(<Sleeper key="sleepm" who="milo" p={milo} x={1.18} t={t} />);
+    extras.push(<AlarmClock key="ac" pos={[1.78, 0.72, 0.75]} s={0.95} />);
+    if (lt > 1.2) extras.push(<BeepRings key="br" pos={[1.78, 0.72, 0.9]} />);
+    extras.push(<group key="z" position={[0.52,0.3,0.6]} scale={0.55}><Zzz pos={[0,0,0]} /></group>);
   } else if (idx === 1) {
-    // empty bottle: Pip shakes bottle, one drop; label + hide behind milk pantomime
-    showMilo = false;
-    const shake = Math.sin(lt * 2.0) * 0.1 * easeInOut(seg(lt, 0.6, 1.1)) * (1 - easeInOut(seg(lt, 1.9, 2.4))); // goyang botol pelan sekali
-    const sad = easeOut(seg(lt, 2.2, 2.8));
-    pip = talk({...pip, x: -0.35, rotY: 0.15, headTilt: shake * 0.12 + sad * 0.18,
-      eyeScale: lerp(1.25, 0.95, sad), browY: lerp(0.12, -0.05, sad),
-      mouth: lt < 2.2 ? 'o' : 'frown', mouthScale: 1,
-      armR: -2.4 + shake * 0.4, armRZ: -0.5, armL: 0.2, armLZ: 0.9}, t, lt > 2.8);
-    bottle = {juice: 0.03, pos: [0.55, 1.05, 0.85], rotZ: 2.9 + shake * 0.5, rotX: 0};
-    const dripP = seg(lt, 1.5, 2.15);
-    if (dripP > 0 && dripP < 1) extras.push(<Drop key="d" pos={[0.62, lerp(0.55, -1.1, dripP * dripP), 0.85]} color="#ff8c1a" s={1.3} />);
-    if (lt > 3.4) extras.push(<TapeStrip key="lab" pos={[0.55, 0.95, 1.06]} len={0.42} rotZ={-0.2} />);
-    camZ = 7.45; camX = -0.1;
+    // hallway: Pip knocks, sticky notes, Milo peeks sleepy, running shoes untouched
+    const knock = easeInOut(seg(lt, 0.4, 1.2));
+    pip = talk({...pip, x: -0.75, rotY: 0.45, browAngry: 0.55, browY: -0.04,
+      mouth: 'frown', mouthScale: 0.95,
+      armR: lerp(-0.4, -2.15, knock), armRZ: -0.45, armL: 0.25, armLZ: 0.8}, t, lt > 1.4);
+    milo = {...milo, x: 1.35, rotY: -0.35, eyeOpen: 0.45, headTilt: 0.14,
+      mouth: 'o', mouthScale: 0.6, armLZ: 0.6, armRZ: 0.6};
+    const notes: Array<[number,number,string,number]> = [
+      [0.72,1.35,'#f4d35e',-0.1],[1.25,1.5,'#f4a9c8',0.12],[1.55,1.05,'#a8e6cf',-0.06],
+      [0.85,0.85,'#f4d35e',0.08],[1.4,0.55,'#ffd23e',-0.14]];
+    const n = Math.min(notes.length, 1 + Math.floor(seg(lt, 1.6, 3.4) * notes.length));
+    notes.slice(0, n).forEach(([x,y,c,r],i)=>extras.push(<Sticky key={i} pos={[x,y,-2.02]} color={c} rotZ={r} />));
+    extras.push(<Phone key="ph" pos={[-0.05, 0.15, 0.95]} rotZ={-0.15} />);
+    extras.push(<Shoe key="sh" pos={[1.75, -1.22, 0.55]} />);
+    extras.push(<Zzz key="z" pos={[1.85, 1.05, 0.5]} />);
   } else if (idx === 2 || idx === 3 || idx === 7) {
-    // commenter close-up, Pip/Milo small reacting at edges
-    commenter = idx === 2 ? 1 : idx === 3 ? 2 : 3;
-    const popIn = 1; const bounce = 0; // komentator diam, tanpa pop/bounce
-    extras.push(<Commenter key="c" kind={commenter} p={talk({
-      ...base(t, 0), y: 0.12, squashX: 1, squashY: 1,
-      eyeScale: 1.12, browAngry: idx === 2 ? 0.75 : 0.15, browY: idx === 3 ? 0.12 : 0,
-      headTilt: 0.03,
-      armL: -0.5, armR: -0.5,
-      armLZ: 1.5, armRZ: 1.5,
+    const kind = idx === 2 ? 1 : idx === 3 ? 2 : 3;
+    extras.push(<Commenter key="c" kind={kind} p={talk({
+      ...base(t, 0), y: 0.12, eyeScale: 1.12,
+      browAngry: idx === 2 ? 0.75 : 0.15, browY: idx === 3 ? 0.12 : 0,
+      headTilt: 0.03, armL: -0.5, armR: -0.5, armLZ: 1.5, armRZ: 1.5,
     }, t)} />);
     pip = {...pip, x: -1.58, y: -0.25, rotY: 0.5, mouth: idx === 7 ? 'smirk' : 'o', mouthScale: 0.8, eyeScale: 1.1};
-    milo = {...milo, x: 1.68, y: -0.2, rotY: -0.5, mouth: 'frown', browY: 0.1, eyeOpen: 0.9};
-    camZ = 7.45;
+    milo = {...milo, x: 1.68, y: -0.2, rotY: -0.5, mouth: 'frown', browY: 0.1, eyeOpen: 0.35, headTilt: 0.12};
   } else if (idx === 4) {
-    // fake coughing next to fridge, Milo recoils disgusted
-    const cough = easeInOut(seg(lt, 1.7, 2.5)); // satu condong batuk pelan, ditahan, tanpa pulsa
-    pip = talk({...pip, x: -0.85, rotY: 0.35, headTilt: cough * 0.2, squashY: 1,
-      squashX: 1, eyeOpen: lerp(0.95, 0.35, cough),
-      mouth: cough > 0.45 ? 'o' : 'smirk', mouthScale: lerp(0.9, 1.1, cough),
-      armR: -1.9, armRZ: -0.4, armL: 0.3}, t, cough < 0.4);
-    if (cough > 0.55) extras.push(<Drop key="sp" pos={[-0.1, 0.75, 1.0]} color="#bfe8ff" s={1.6} />);
-    const recoil = easeOut(seg(lt, 1.8, 2.4));
-    milo = {...milo, x: lerp(0.95, 1.45, recoil), rotY: -0.4, headTilt: -0.16 * recoil,
-      eyeOpen: lerp(0.55, 1.05, recoil), eyeScale: 1.15, browY: 0.12 * recoil,
-      mouth: 'frown', mouthScale: 1.15, armLZ: lerp(0.3, 1.9, recoil), armRZ: lerp(0.3, 1.9, recoil),
-      armL: -0.6 * recoil, armR: -0.6 * recoil};
-    camZ = 7.45;
+    // kitchen morning: Pip with box of ten clocks, plotting smile
+    showMilo = false;
+    const lift = easeInOut(seg(lt, 1.8, 3.0));
+    pip = talk({...pip, x: -0.85, rotY: 0.3, mouth: 'smirk', mouthScale: 1.05,
+      eyeOpen: 0.8, browY: 0.06, headTilt: 0.05,
+      armL: lerp(0.2, -1.35, lift), armR: lerp(0.2, -1.35, lift),
+      armLZ: lerp(0.6, -0.55, lift), armRZ: lerp(0.6, -0.55, lift)}, t);
+    extras.push(<ClockBox key="box" pos={[0.75, lerp(-0.95, -0.55, lift), 0.85]} />);
+    extras.push(<AlarmClock key="a1" pos={[1.7, -0.85, 0.7]} s={0.8} color="#f4a9c8" />);
+    extras.push(<AlarmClock key="a2" pos={[-1.85, -0.85, 0.7]} s={0.8} color="#3a6bd9" rotZ={-0.1} />);
+    camX = 0.1;
   } else if (idx === 5) {
-    // lick jam rim + scoop peanut butter, Milo maximal disgust
-    const lick = easeInOut(seg(lt, 0.8, 1.6)) * (1 - easeInOut(seg(lt, 2.0, 2.6))); // condong jilat pelan
-    const scoop = easeInOut(seg(lt, 2.7, 3.6));
-    pip = talk({...pip, x: -0.8, rotY: 0.3, headTilt: 0.22 + lick * 0.04,
-      eyeOpen: lt < 2.3 ? 0.25 : 0.95, mouth: lt < 2.3 ? 'o' : 'smirk', mouthScale: 0.85,
-      armL: -1.7, armLZ: -0.55, armR: lerp(0.2, -2.2, scoop), armRZ: lerp(0.4, -0.7, scoop)}, t, lt > 3.6);
-    extras.push(<Jar key="jam" pos={[-0.05, 0.62, 0.95]} body="#c62f4d" lid="#f4d35e" tilt={0.25} />);
-    extras.push(<Jar key="pb" pos={[0.55, -0.55, 0.95]} body="#d98a4b" lid="#8a5a3b" />);
-    if (lt > 3.4) extras.push(<mesh key="pbblob" position={[0.1, 0.95, 1.0]} scale={[1, 0.8, 1]}>
-      <sphereGeometry args={[0.11, 14, 10]} /><Clay color="#c97b3d" /></mesh>);
-    const gag = easeInOut(seg(lt, 1.2, 2.2)); // jijik ditahan, tanpa pantul
-    milo = {...milo, x: lerp(1.15, 1.4, gag), rotY: -0.45, squashY: 1, headTilt: -0.2 * gag,
-      eyeOpen: 1.05, eyeScale: 1.2, browY: 0.14, mouth: 'frown', mouthScale: 1.35,
-      armLZ: 2.0, armRZ: 2.0, armL: -0.7, armR: -0.7};
-    camZ = 7.45; camX = 0.15;
+    // Milo's room: Pip plants clocks, Milo fast asleep
+    const plant = easeInOut(seg(lt, 0.6, 2.2));
+    pip = talk({...pip, x: lerp(-1.5, -0.55, plant), rotY: 0.5,
+      mouth: 'smirk', mouthScale: 0.9, eyeOpen: 0.85, headTilt: 0.1,
+      armR: lerp(0.2, -1.8, plant), armRZ: -0.5, armL: -0.5, armLZ: 0.9}, t, lt > 2.4);
+    showMilo = false; // Milo pergi siang hari, kamarnya kosong
+    extras.push(<ClockBox key="box" pos={[-1.7, -0.95, 0.8]} />);
+    if (lt > 1.2) extras.push(<AlarmClock key="a1" pos={[0.55, -0.35, 0.95]} s={0.72} />);
+    if (lt > 2.6) { extras.push(<Shoe key="sh" pos={[-1.75, -1.22, 0.6]} />);
+      extras.push(<AlarmClock key="a2" pos={[-1.75, -0.72, 0.75]} s={0.6} color="#2e7d74" />); }
+    if (lt > 4.0) extras.push(<AlarmClock key="a3" pos={[1.15, 0.15, 0.55]} s={0.72} color="#3a6bd9" rotZ={0.15} />);
   } else if (idx === 6) {
-    // CTA: Pip points at camera, Milo thumbs-down-ish shrug behind
     const point = easeInOut(seg(lt, 0.3, 1.0));
     pip = talk({...pip, x: -0.45, rotY: 0.1, eyeScale: 1.15, mouth: 'grin', mouthScale: 1,
       armR: lerp(0, -1.55, point), armRZ: lerp(0.3, -0.15, point),
       armL: -0.4, armLZ: 1.6, headTilt: 0.03}, t);
-    milo = {...milo, x: 1.25, rotY: -0.3, mouth: 'frown', armLZ: 1.7, armRZ: 1.7, armL: -0.5, armR: -0.5};
-    extras.push(<mesh key="heart" position={[-0.45, 1.85, 0.9]} scale={[1, 1, 0.55]}>
-      <sphereGeometry args={[0.17, 18, 14]} /><Clay color="#e23b3b" /></mesh>);
-    camZ = 7.45;
+    milo = {...milo, x: 1.25, rotY: -0.3, mouth: 'frown', eyeOpen: 0.45, headTilt: 0.12,
+      armLZ: 1.7, armRZ: 1.7, armL: -0.5, armR: -0.5};
+    extras.push(<AlarmClock key="ac" pos={[0.45, 1.7, 0.8]} s={0.85} />);
   } else if (idx === 8) {
-    // Milo tapes labels + splits shelves, Pip watches smug
-    const tapeP = easeInOut(seg(lt, 1.0, 4.6));
-    const press = easeInOut(seg(lt, 1.2, 4.4)); // tangan bergerak satu arah pelan mengikuti tape
-    milo = {...milo, x: lerp(0.3, 0.92, tapeP), rotY: -0.55, headTilt: 0.14,
-      eyeOpen: 0.8, mouth: lt > 4.8 ? 'grin' : 'closed', mouthScale: 0.85,
-      armR: lerp(-1.65, -1.95, press), armRZ: -0.3, armL: -1.2, armLZ: -0.5,
-      squashY: 1};
-    pip = talk({...pip, x: -1.12, rotY: 0.45, mouth: 'smirk', mouthScale: 1,
-      eyeOpen: 0.7, browY: 0.05, armLZ: 1.15, armRZ: 1.15, armL: -0.55, armR: -0.55}, t, lt < 1 || lt > 4.8);
-    // tape lines + labels appearing on fridge front
-    const n = Math.floor(seg(lt, 1.0, 4.6) * 3.99);
-    for (let i = 0; i < n; i++) {
-      extras.push(<TapeStrip key={`tp${i}`} pos={[1.78, 1.15 - i * 0.8, -0.72]} len={1.25} rotZ={i % 2 ? 0.03 : -0.03} />);
-      extras.push(<TapeStrip key={`lb${i}`} pos={[1.35, 1.32 - i * 0.8, -0.70]} len={0.4} rotZ={0.12} />);
+    // dawn: alarms cascade, Milo awake hunting, Pip peeks smug
+    const hunt = easeInOut(seg(lt, 2.8, 5.2));
+    const rise = easeInOut(seg(lt, 1.5, 3.1)); // rebahan -> duduk -> berdiri, halus satu arah
+    milo = {...milo, x: lerp(1.1, 0.35, hunt), y: lerp(-0.3, 0.02, rise), rotY: -0.4 * rise,
+      eyeOpen: lerp(0.05, 1.05, easeInOut(seg(lt, 0.9, 2.1))), eyeScale: 1.2,
+      browY: 0.14 * rise, mouth: 'o', mouthScale: lerp(0.5, 1.1, rise), headTilt: lerp(0.05, -0.08, hunt),
+      armL: lerp(0.3, -1.9, hunt), armR: lerp(0.3, -1.4, hunt), armLZ: lerp(0.45, 1.4, hunt), armRZ: lerp(0.45, 1.2, hunt)};
+    pip = talk({...pip, x: -1.3, rotY: 0.5, mouth: 'smirk', mouthScale: 1.05,
+      eyeOpen: 0.75, browY: 0.06, armLZ: 1.15, armRZ: 1.15, armL: -0.55, armR: -0.55}, t, lt > 3.4);
+    extras.push(<LyingBed key="bedm" x={1.18} color="#7a4fd0" stripe="#f06bb4" headboard="#8a5a3b" />);
+    if (rise < 1) { showMilo = false;
+      extras.push(<Sleeper key="risem" who="milo" p={{...milo, eyeOpen: Math.max(milo.eyeOpen, 0.05)}}
+        x={lerp(1.18, 0.75, rise)} y={lerp(-0.3, -0.12, rise)} rotZ={lerp(1.32, 0, rise)} s={lerp(0.88, 1, rise)} t={t} waking />);
     }
-    extras.push(<group key="marker" position={[1.38, lerp(1.0, 0.7, press), 0.55]} rotation={[0, 0, -0.7]}>
-      <mesh><capsuleGeometry args={[0.05, 0.3, 4, 10]} /><Clay color="#26355e" /></mesh>
-    </group>);
-    camZ = 7.45; camX = 0.2;
+    extras.push(<AlarmClock key="a0" pos={[1.95, 0.35, 0.8]} s={0.95} />);
+    if (lt > 1.2) extras.push(<BeepRings key="b0" pos={[1.95, 0.35, 0.95]} />);
+    extras.push(<AlarmClock key="a1" pos={[-0.35, -0.9, 0.85]} s={0.8} color="#2e7d74" rotZ={0.2} />);
+    extras.push(<AlarmClock key="a2" pos={[0.85, -0.95, 0.9]} s={0.8} color="#3a6bd9" rotZ={-0.15} />);
+    extras.push(<Shoe key="sh" pos={[-1.0, -1.22, 0.65]} />);
+    if (lt > 2.6) extras.push(<BeepRings key="b1" pos={[-0.35, -0.9, 1.0]} />);
   } else if (idx === 9) {
-    // juice safe: Pip hugs full bottle, Milo hands off, kingdom crown sparkle
-    const hug = easeInOut(seg(lt, 0.4, 1.2));
-    pip = talk({...pip, x: -0.7, rotY: 0.2, eyeOpen: 0.35, mouth: 'grin', mouthScale: 1.05,
-      headTilt: 0.16, armL: lerp(0, -1.5, hug), armR: lerp(0, -1.5, hug),
-      armLZ: lerp(0.3, -0.75, hug), armRZ: lerp(0.3, -0.75, hug),
-      squashY: 1}, t, lt > 2.2);
-    bottle = {juice: 0.95, pos: [-0.7, 0.05, 1.05], rotZ: 0.12, rotX: 0};
-    milo = {...milo, x: 1.3, rotY: -0.35, mouth: 'closed', eyeOpen: 0.5,
-      armLZ: 1.8, armRZ: 1.8, armL: -0.4, armR: -0.4, headTilt: -0.08};
-    if (lt > 3.2) extras.push(<group key="crown" position={[-0.7, 1.62, 0.5]} rotation={[0, 0, 0.1]}>
-      <mesh><cylinderGeometry args={[0.3, 0.34, 0.2, 20]} /><Clay color="#f4c542" rough={0.25} /></mesh>
-      {[-0.22, 0, 0.22].map((x) => (
-        <mesh key={x} position={[x, 0.2, 0]}><coneGeometry args={[0.09, 0.24, 12]} /><Clay color="#f4c542" rough={0.25} /></mesh>
-      ))}
-    </group>);
-    camZ = 7.45;
+    // quiet night: Milo deletes alarm on phone, Pip sleeps peacefully
+    const del = easeInOut(seg(lt, 1.2, 2.6));
+    milo = talk({...milo, x: 0.95, y: -0.3, rotY: -0.35, eyeOpen: 0.85, headTilt: 0.16,
+      mouth: lt > 3.4 ? 'grin' : 'closed', mouthScale: 0.85,
+      armR: lerp(0.2, -1.7, del), armRZ: -0.45, armL: -1.2, armLZ: -0.5}, t, lt > 3.2 && lt < 5.2);
+    pip = {...pip, eyeOpen: lerp(0.35, 0.05, easeInOut(seg(lt, 2.8, 4.6))),
+      mouth: 'grin', mouthScale: 0.75, headTilt: 0.05, armLZ: 0.45, armRZ: 0.45};
+    showPip = false; // Pip REBAHAN tidur, mata tertutup
+    extras.push(<SplitWall key="wall" />);
+    extras.push(<LyingBed key="bedp" x={-0.98} color="#2e7d74" stripe="#f4d35e" />);
+    extras.push(<Sleeper key="sleepp" who="pip" p={pip} x={-0.98} t={t} waking={lt < 4.6} />);
+    extras.push(<Pillow key="pm" x={0.95} />);
+    extras.push(<Blanket key="bm" x={0.95} color="#7a4fd0" stripe="#f06bb4" />);
+    extras.push(<Phone key="ph" pos={[0.35, 0.35, 0.95]} rotZ={0.12} />);
+    if (lt > 4.8) extras.push(<Zzz key="z" pos={[-1.62, 0.28, 0.6]} />);
+    extras.push(<AlarmClock key="ac" pos={[1.95, -0.9, 0.7]} s={0.8} color="#8a8a8a" rotZ={1.35} />);
   } else {
-    // theory shrug close-up Pip, Milo shrugs too
     const shrug = easeInOut(seg(lt, 0.5, 1.6));
     pip = talk({...pip, x: -0.55, rotY: 0.12, eyeScale: 1.12, browY: 0.1,
-      mouth: lt > 3.4 ? 'smirk' : 'o', mouthScale: 0.9,
+      mouth: lt > 3.8 ? 'smirk' : 'o', mouthScale: 0.9,
       armLZ: lerp(0.3, 2.1, shrug), armRZ: lerp(0.3, 2.1, shrug),
       armL: -0.45 * shrug, armR: -0.45 * shrug, headTilt: 0.03 * shrug}, t);
-    milo = {...milo, x: 1.15, rotY: -0.3, eyeOpen: 0.85, mouth: 'grin', mouthScale: 0.8,
+    milo = {...milo, x: 1.15, rotY: -0.3, eyeOpen: 0.45, headTilt: 0.14, mouth: 'grin', mouthScale: 0.8,
       armLZ: lerp(0.3, 1.9, shrug), armRZ: lerp(0.3, 1.9, shrug), armL: -0.4 * shrug, armR: -0.4 * shrug};
-    extras.push(<mesh key="q" position={[0.3, 2.0, 0.8]} scale={[0.8, 1, 0.5]}>
-      <torusGeometry args={[0.2, 0.075, 12, 28, Math.PI * 1.35]} /><Clay color="#f4c542" rough={0.3} /></mesh>);
-    camZ = 7.45;
+    extras.push(<AlarmClock key="ac" pos={[0.3, 1.95, 0.8]} s={0.9} />);
+    extras.push(<Zzz key="z" pos={[1.6, 1.0, 0.5]} />);
   }
 
   return (
     <>
       <Backdrop idx={idx} />
       {showMilo && <Milo p={milo} />}
-      {bottle && <Bottle {...bottle} />}
       {showPip && <Pip p={pip} />}
       {extras}
-      {/* camera rig via group offset trick: handled by parent through key change */}
-      <group position={[camX, camY, camZ]} />
+      <group position={[camX, 1.38, camZ]} />
     </>
   );
 };
@@ -683,28 +852,25 @@ export const Full: React.FC = () => {
   const {fps, width, height} = useVideoConfig();
   const t = frame / fps;
   const idx = Math.max(0, SEGS.findIndex((s, i) => t < (SEGS[i + 1]?.start ?? TOTAL)));
-  const lt = t - SEGS[idx].start;
-  const dur = SEGS[idx].dur + 0.2;
-  const camZ = 7.45;
-  const camX = idx === 1 ? -0.1 : idx === 5 || idx === 8 ? 0.18 : idx === 0 ? 0.15 : 0;
-  const shake = 0; // camera shake dihapus: glide pelan saja
-  const dark = idx === 7; // detective scene: dim room, desk-lamp mood
-  const bg = dark ? '#232a3d' : idx === 3 ? '#cdbcf0' : idx === 10 ? '#d9c8f0' : '#f2d8ae';
+  const camX = idx === 4 ? 0.1 : 0;
+  const dark = idx === 7;
+  const night = idx === 0 || idx === 9;
+  const bg = dark ? '#232a3d' : night ? '#3d4a7a' : idx === 8 ? '#f2c9a8' : idx === 3 ? '#cdbcf0' : idx === 10 ? '#d9c8f0' : '#f2d8ae';
   return (
     <AbsoluteFill style={{backgroundColor: bg}}>
       <ThreeCanvas
         width={width}
         height={height}
-        camera={{fov: 46, position: [camX + shake, 1.38 + shake * 0.6, camZ], near: 0.1, far: 60}}
+        camera={{fov: 46, position: [camX, 1.38, 7.45], near: 0.1, far: 60}}
         gl={{antialias: true}}
         shadows
         onCreated={({camera}) => camera.lookAt(0, 0.55, 0)}
       >
         <color attach="background" args={[bg]} />
-        <ambientLight intensity={dark ? 0.42 : 0.85} />
+        <ambientLight intensity={dark ? 0.42 : night ? 0.62 : 0.85} />
         <hemisphereLight args={['#fff2dd', '#8a5a3b', 0.55]} />
         <directionalLight
-          position={[3.5, 6, 5]} intensity={dark ? 0.85 : 1.9} color="#ffe3b3" castShadow
+          position={[3.5, 6, 5]} intensity={dark ? 0.85 : night ? 1.25 : 1.9} color="#ffe3b3" castShadow
           shadow-mapSize-width={1024} shadow-mapSize-height={1024}
           shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={6} shadow-camera-bottom={-3}
         />
@@ -713,7 +879,7 @@ export const Full: React.FC = () => {
         <Scene t={t} />
       </ThreeCanvas>
       <Overlay t={t} />
-      <Audio src={staticFile('final-mix.wav')} />
+      <Audio src={staticFile('final-mix-video2.wav')} />
     </AbsoluteFill>
   );
 };
