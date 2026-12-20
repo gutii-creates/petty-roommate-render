@@ -34,9 +34,9 @@ const base = (t: number, x: number): Pose => ({
 });
 // talking mouth flap
 const talk = (p: Pose, t: number, on = true): Pose => on
-  ? {...p, mouth: Math.sin(t * 13) > -0.2 ? 'o' : 'closed', mouthScale: 0.55 + Math.abs(Math.sin(t * 13)) * 0.35}
+  ? {...p, mouth: Math.sin(t * 8.5) > -0.2 ? 'o' : 'closed', mouthScale: 0.68 + Math.abs(Math.sin(t * 8.5)) * 0.18}
   : p;
-const blink = (p: Pose, t: number): Pose => (t % 2.9) > 2.78 ? {...p, eyeOpen: 0.12} : p;
+const blink = (p: Pose, t: number): Pose => ({...p, eyeOpen: Math.min(p.eyeOpen, 1 - 0.8 * Math.sin(seg(t % 2.9, 2.72, 2.9) * Math.PI))});
 
 // ---------- commenter blobs ----------
 const Commenter: React.FC<{kind: number; p: Pose}> = ({kind, p}) => {
@@ -162,7 +162,7 @@ const Overlay: React.FC<{t: number}> = ({t}) => {
   const s = SEGS[segIdx];
   const local = t - s.start;
   const speaking = local >= 0 && local <= s.dur;
-  const pop = 1 + 0.08 * Math.sin(Math.min(1, Math.max(0, local / 0.25)) * Math.PI) * (local < 0.25 ? 1 : 0);
+  const pop = 1 + 0.03 * Math.sin(Math.min(1, Math.max(0, local / 0.25)) * Math.PI) * (local < 0.25 ? 1 : 0);
   const slide = easeOut(Math.min(1, t / 0.25));
   // caption: phrase window by char-proportional timing
   const words = s.text.split(' ');
@@ -212,7 +212,7 @@ const Overlay: React.FC<{t: number}> = ({t}) => {
           <Avatar sp={s.sp} pop={pop} />
           <div style={{display: 'flex', alignItems: 'center', gap: 7, height: 84}}>
             {Array.from({length: 22}).map((_, i) => {
-              const h = speaking ? 16 + Math.abs(Math.sin(t * 9 + i * 1.35)) * 62 : 14;
+              const h = speaking ? 20 + Math.abs(Math.sin(t * 5.5 + i * 1.35)) * 38 : 14;
               return <div key={i} style={{
                 width: 11, height: h, borderRadius: 6,
                 background: i % 3 === 0 ? '#0e7c86' : '#f5821f',
@@ -519,37 +519,37 @@ const Scene: React.FC<{t: number}> = ({t}) => {
 
   if (idx === 0) {
     // hook chug, Pip walks in, shock (compressed hook test)
-    const gulp = Math.max(0, Math.sin(lt * 11)) * (lt < 2.7 ? 1 : 0);
+    const gulp = Math.max(0, Math.sin(lt * 6.8)) * easeInOut(seg(lt, 0, 0.4)) * (1 - easeInOut(seg(lt, 2.3, 2.7)));
     const lower = easeInOut(seg(lt, 2.7, 3.25));
-    milo = {...milo, x: 0.72, rotY: -0.18, squashX: 1 + gulp * 0.035, squashY: 1 - gulp * 0.04,
+    milo = {...milo, x: 0.72, rotY: -0.18, squashX: 1 + gulp * 0.017, squashY: 1 - gulp * 0.02,
       headTilt: lerp(-0.42, 0.06, lower), headTurn: lerp(0.1, -0.38, easeOut(seg(lt, 2.75, 3.1))),
-      eyeOpen: lt < 2.7 ? 0.16 : lerp(0.1, 1, backOut(seg(lt, 2.7, 3.0))),
-      eyeScale: lt < 2.7 ? 1 : 1.28, browY: lerp(0.02, 0.13, seg(lt, 2.7, 3.0)),
+      eyeOpen: lerp(0.16, 1, easeInOut(seg(lt, 2.6, 3.1))),
+      eyeScale: lerp(1, 1.18, backOut(seg(lt, 2.6, 3.15))), browY: lerp(0.02, 0.13, seg(lt, 2.7, 3.0)),
       mouth: lt < 4.0 ? 'o' : 'grin', mouthScale: 0.75,
       armRZ: lerp(-1.95, 0.4, lower), armR: lerp(-0.35, -0.55, lower)};
     bottle = {juice: lerp(0.92, 0.2, easeInOut(seg(lt, 0.1, 2.6))),
-      pos: [lerp(1.17, 1.42, lower), lerp(0.76, 0.02, lower) + gulp * 0.03, 0.85],
+      pos: [lerp(1.17, 1.42, lower), lerp(0.76, 0.02, lower) + gulp * 0.015, 0.85],
       rotZ: lerp(1.95, 0.15, lower), rotX: lerp(-0.35, 0.1, lower)};
     const walkP = easeInOut(seg(lt, 1.3, 2.7));
-    const walking = lt > 1.3 && lt < 2.7 ? 1 : 0;
-    const step = Math.sin(lt * 10.5);
-    const shock = backOut(seg(lt, 2.7, 3.05));
+    const walking = easeInOut(seg(lt, 1.3, 1.7)) * (1 - easeInOut(seg(lt, 2.3, 2.7)));
+    const step = Math.sin(lt * 7.5);
+    const shock = backOut(seg(lt, 2.65, 3.2));
     const angry = easeOut(seg(lt, 3.9, 4.4));
     pip = {...pip, x: lerp(-2.5, -1.08, walkP), rotY: lerp(0.55, 0.28, walkP),
-      y: 0.02 + Math.abs(step) * 0.07 * walking + (lt > 2.7 && lt < 3.25 ? Math.sin(seg(lt, 2.7, 3.25) * Math.PI) * 0.16 : 0),
-      eyeScale: lt < 2.7 ? 1 : lerp(1, 1.32, shock) - angry * 0.14,
+      y: 0.02 + Math.abs(step) * 0.035 * walking + Math.sin(seg(lt, 2.65, 3.45) * Math.PI) * 0.07,
+      eyeScale: lerp(1, 1.2, shock) - angry * 0.1,
       browY: lerp(0, 0.14, shock) - angry * 0.16, browAngry: angry,
       mouth: lt < 2.7 ? 'smirk' : lt < 3.9 ? 'o' : 'frown',
-      mouthScale: lt < 2.7 ? 0.9 : lt < 3.9 ? 1.25 : 1.05,
-      armL: walking ? step * 0.75 : 0, armR: walking ? -step * 0.75 : 0,
-      armLZ: lerp(0.3, 2.55, shock) - angry * 1.85, armRZ: lerp(0.3, 2.55, shock) - angry * 1.1,
-      legL: walking ? step * 0.85 : 0, legR: walking ? -step * 0.85 : 0};
+      mouthScale: lerp(0.9, 1.1, shock) - angry * 0.05,
+      armL: step * 0.45 * walking, armR: -step * 0.45 * walking,
+      armLZ: lerp(0.3, 2.2, shock) - angry * 1.5, armRZ: lerp(0.3, 2.2, shock) - angry * 0.85,
+      legL: step * 0.55 * walking, legR: -step * 0.55 * walking};
     camX = lerp(0.55, 0.05, easeInOut(seg(lt, 1.2, 3.2)));
     camZ = lerp(8.2, 7.4, easeInOut(seg(lt, 0, dur)));
   } else if (idx === 1) {
     // empty bottle: Pip shakes bottle, one drop; label + hide behind milk pantomime
     showMilo = false;
-    const shake = lt > 0.6 && lt < 2.2 ? Math.sin(lt * 26) * 0.5 : 0;
+    const shake = Math.sin(lt * 10) * 0.28 * easeInOut(seg(lt, 0.6, 0.95)) * (1 - easeInOut(seg(lt, 1.9, 2.25)));
     const sad = easeOut(seg(lt, 2.2, 2.8));
     pip = talk({...pip, x: -0.35, rotY: 0.15, headTilt: shake * 0.12 + sad * 0.18,
       eyeScale: lerp(1.25, 0.95, sad), browY: lerp(0.12, -0.05, sad),
@@ -563,13 +563,13 @@ const Scene: React.FC<{t: number}> = ({t}) => {
   } else if (idx === 2 || idx === 3 || idx === 7) {
     // commenter close-up, Pip/Milo small reacting at edges
     commenter = idx === 2 ? 1 : idx === 3 ? 2 : 3;
-    const popIn = backOut(seg(lt, 0, 0.45));
-    const bounce = Math.abs(Math.sin(lt * 5.2)) * 0.06;
+    const popIn = backOut(seg(lt, 0, 0.7));
+    const bounce = Math.sin(lt * 3.4) * 0.025;
     extras.push(<Commenter key="c" kind={commenter} p={talk({
       ...base(t, 0), y: 0.12 + bounce - (1 - popIn) * 1.6, squashX: 0.9 + popIn * 0.1, squashY: 0.9 + popIn * 0.1,
       eyeScale: 1.12, browAngry: idx === 2 ? 0.75 : 0.15, browY: idx === 3 ? 0.12 : 0,
-      headTilt: Math.sin(lt * 3.1) * 0.07,
-      armL: -0.5 + Math.sin(lt * 6) * 0.35, armR: -0.5 - Math.sin(lt * 6) * 0.35,
+      headTilt: Math.sin(lt * 2.4) * 0.05,
+      armL: -0.5 + Math.sin(lt * 3.8) * 0.2, armR: -0.5 - Math.sin(lt * 3.8) * 0.2,
       armLZ: 1.5, armRZ: 1.5,
     }, t)} />);
     pip = {...pip, x: -1.58, y: -0.25, rotY: 0.5, mouth: idx === 7 ? 'smirk' : 'o', mouthScale: 0.8, eyeScale: 1.1};
@@ -577,12 +577,12 @@ const Scene: React.FC<{t: number}> = ({t}) => {
     camZ = lerp(7.6, 7.0, easeInOut(seg(lt, 0, dur)));
   } else if (idx === 4) {
     // fake coughing next to fridge, Milo recoils disgusted
-    const cough = (lt > 1.7 && lt < 2.05) || (lt > 2.3 && lt < 2.65) || (lt > 2.9 && lt < 3.3) ? 1 : 0;
-    pip = talk({...pip, x: -0.85, rotY: 0.35, headTilt: cough * 0.38, squashY: 1 - cough * 0.09,
-      squashX: 1 + cough * 0.07, eyeOpen: cough ? 0.15 : 0.95,
-      mouth: cough ? 'o' : 'smirk', mouthScale: cough ? 1.2 : 0.9,
-      armR: -1.9, armRZ: -0.4, armL: 0.3}, t, !cough);
-    if (cough) extras.push(<Drop key="sp" pos={[-0.1, 0.75, 1.0]} color="#bfe8ff" s={1.6} />);
+    const cough = Math.max(Math.sin(seg(lt, 1.7, 2.1) * Math.PI), Math.sin(seg(lt, 2.3, 2.7) * Math.PI), Math.sin(seg(lt, 2.9, 3.35) * Math.PI));
+    pip = talk({...pip, x: -0.85, rotY: 0.35, headTilt: cough * 0.24, squashY: 1 - cough * 0.045,
+      squashX: 1 + cough * 0.035, eyeOpen: lerp(0.95, 0.2, cough),
+      mouth: cough > 0.45 ? 'o' : 'smirk', mouthScale: lerp(0.9, 1.1, cough),
+      armR: -1.9, armRZ: -0.4, armL: 0.3}, t, cough < 0.4);
+    if (cough > 0.55) extras.push(<Drop key="sp" pos={[-0.1, 0.75, 1.0]} color="#bfe8ff" s={1.6} />);
     const recoil = easeOut(seg(lt, 1.8, 2.4));
     milo = {...milo, x: lerp(0.95, 1.45, recoil), rotY: -0.4, headTilt: -0.16 * recoil,
       eyeOpen: lerp(0.55, 1.05, recoil), eyeScale: 1.15, browY: 0.12 * recoil,
@@ -591,9 +591,9 @@ const Scene: React.FC<{t: number}> = ({t}) => {
     camZ = lerp(7.7, 7.1, easeInOut(seg(lt, 0, dur)));
   } else if (idx === 5) {
     // lick jam rim + scoop peanut butter, Milo maximal disgust
-    const lick = lt > 0.8 && lt < 2.3 ? Math.sin(lt * 7) : 0;
+    const lick = Math.sin(lt * 4.5) * easeInOut(seg(lt, 0.8, 1.15)) * (1 - easeInOut(seg(lt, 2.0, 2.35)));
     const scoop = easeInOut(seg(lt, 2.7, 3.6));
-    pip = talk({...pip, x: -0.8, rotY: 0.3, headTilt: 0.22 + lick * 0.08,
+    pip = talk({...pip, x: -0.8, rotY: 0.3, headTilt: 0.22 + lick * 0.04,
       eyeOpen: lt < 2.3 ? 0.25 : 0.95, mouth: lt < 2.3 ? 'o' : 'smirk', mouthScale: 0.85,
       armL: -1.7, armLZ: -0.55, armR: lerp(0.2, -2.2, scoop), armRZ: lerp(0.4, -0.7, scoop)}, t, lt > 3.6);
     extras.push(<Jar key="jam" pos={[-0.05, 0.62, 0.95]} body="#c62f4d" lid="#f4d35e" tilt={0.25} />);
@@ -601,7 +601,7 @@ const Scene: React.FC<{t: number}> = ({t}) => {
     if (lt > 3.4) extras.push(<mesh key="pbblob" position={[0.1, 0.95, 1.0]} scale={[1, 0.8, 1]}>
       <sphereGeometry args={[0.11, 14, 10]} /><Clay color="#c97b3d" /></mesh>);
     const gag = Math.sin(Math.min(1, seg(lt, 1.2, 2.0)) * Math.PI);
-    milo = {...milo, x: 1.35, rotY: -0.45, squashY: 1 - gag * 0.07, headTilt: -0.2,
+    milo = {...milo, x: 1.35, rotY: -0.45, squashY: 1 - gag * 0.035, headTilt: -0.2,
       eyeOpen: 1.05, eyeScale: 1.2, browY: 0.14, mouth: 'frown', mouthScale: 1.35,
       armLZ: 2.0, armRZ: 2.0, armL: -0.7, armR: -0.7};
     camZ = lerp(7.7, 6.9, easeInOut(seg(lt, 0, dur))); camX = 0.15;
@@ -610,19 +610,19 @@ const Scene: React.FC<{t: number}> = ({t}) => {
     const point = backOut(seg(lt, 0.3, 0.8));
     pip = talk({...pip, x: -0.45, rotY: 0.1, eyeScale: 1.15, mouth: 'grin', mouthScale: 1,
       armR: lerp(0, -1.55, point), armRZ: lerp(0.3, -0.15, point),
-      armL: -0.4, armLZ: 1.6, headTilt: Math.sin(lt * 4) * 0.05}, t);
+      armL: -0.4, armLZ: 1.6, headTilt: Math.sin(lt * 2.8) * 0.04}, t);
     milo = {...milo, x: 1.25, rotY: -0.3, mouth: 'frown', armLZ: 1.7, armRZ: 1.7, armL: -0.5, armR: -0.5};
-    extras.push(<mesh key="heart" position={[-0.45, 1.85 + Math.sin(lt * 5) * 0.08, 0.9]} scale={[1, 1, 0.55]}>
+    extras.push(<mesh key="heart" position={[-0.45, 1.85 + Math.sin(lt * 3.5) * 0.04, 0.9]} scale={[1, 1, 0.55]}>
       <sphereGeometry args={[0.17, 18, 14]} /><Clay color="#e23b3b" /></mesh>);
     camZ = lerp(7.4, 6.8, easeInOut(seg(lt, 0, dur)));
   } else if (idx === 8) {
     // Milo tapes labels + splits shelves, Pip watches smug
     const tapeP = easeInOut(seg(lt, 1.0, 4.6));
-    const press = Math.abs(Math.sin(lt * 6)) * (lt > 1 && lt < 4.6 ? 1 : 0);
+    const press = (0.5 - 0.5 * Math.cos(lt * 4.5)) * easeInOut(seg(lt, 1, 1.4)) * (1 - easeInOut(seg(lt, 4.25, 4.6)));
     milo = {...milo, x: lerp(0.3, 0.92, tapeP), rotY: -0.55, headTilt: 0.14,
       eyeOpen: 0.8, mouth: lt > 4.8 ? 'grin' : 'closed', mouthScale: 0.85,
-      armR: -1.8 - press * 0.35, armRZ: -0.3, armL: -1.2, armLZ: -0.5,
-      squashY: 1 - press * 0.03};
+      armR: -1.8 - press * 0.18, armRZ: -0.3, armL: -1.2, armLZ: -0.5,
+      squashY: 1 - press * 0.015};
     pip = talk({...pip, x: -1.12, rotY: 0.45, mouth: 'smirk', mouthScale: 1,
       eyeOpen: 0.7, browY: 0.05, armLZ: 1.15, armRZ: 1.15, armL: -0.55, armR: -0.55}, t, lt < 1 || lt > 4.8);
     // tape lines + labels appearing on fridge front
@@ -631,7 +631,7 @@ const Scene: React.FC<{t: number}> = ({t}) => {
       extras.push(<TapeStrip key={`tp${i}`} pos={[1.78, 1.15 - i * 0.8, -0.72]} len={1.25} rotZ={i % 2 ? 0.03 : -0.03} />);
       extras.push(<TapeStrip key={`lb${i}`} pos={[1.35, 1.32 - i * 0.8, -0.70]} len={0.4} rotZ={0.12} />);
     }
-    extras.push(<group key="marker" position={[1.38, 0.85 + press * 0.1, 0.55]} rotation={[0, 0, -0.7]}>
+    extras.push(<group key="marker" position={[1.38, 0.85 + press * 0.05, 0.55]} rotation={[0, 0, -0.7]}>
       <mesh><capsuleGeometry args={[0.05, 0.3, 4, 10]} /><Clay color="#26355e" /></mesh>
     </group>);
     camZ = lerp(7.8, 7.2, easeInOut(seg(lt, 0, dur))); camX = 0.2;
@@ -641,11 +641,11 @@ const Scene: React.FC<{t: number}> = ({t}) => {
     pip = talk({...pip, x: -0.7, rotY: 0.2, eyeOpen: 0.35, mouth: 'grin', mouthScale: 1.05,
       headTilt: 0.16, armL: lerp(0, -1.5, hug), armR: lerp(0, -1.5, hug),
       armLZ: lerp(0.3, -0.75, hug), armRZ: lerp(0.3, -0.75, hug),
-      squashY: 1 + Math.sin(lt * 4.5) * 0.02}, t, lt > 2.2);
+      squashY: 1 + Math.sin(lt * 3) * 0.01}, t, lt > 2.2);
     bottle = {juice: 0.95, pos: [-0.7, 0.05, 1.05], rotZ: 0.12, rotX: 0};
     milo = {...milo, x: 1.3, rotY: -0.35, mouth: 'closed', eyeOpen: 0.5,
       armLZ: 1.8, armRZ: 1.8, armL: -0.4, armR: -0.4, headTilt: -0.08};
-    if (lt > 3.2) extras.push(<group key="crown" position={[-0.7, 1.62 + Math.sin(lt * 5) * 0.05, 0.5]} rotation={[0, 0, 0.1]}>
+    if (lt > 3.2) extras.push(<group key="crown" position={[-0.7, 1.62 + Math.sin(lt * 3) * 0.03, 0.5]} rotation={[0, 0, 0.1]}>
       <mesh><cylinderGeometry args={[0.3, 0.34, 0.2, 20]} /><Clay color="#f4c542" rough={0.25} /></mesh>
       {[-0.22, 0, 0.22].map((x) => (
         <mesh key={x} position={[x, 0.2, 0]}><coneGeometry args={[0.09, 0.24, 12]} /><Clay color="#f4c542" rough={0.25} /></mesh>
@@ -658,10 +658,10 @@ const Scene: React.FC<{t: number}> = ({t}) => {
     pip = talk({...pip, x: -0.55, rotY: 0.12, eyeScale: 1.12, browY: 0.1,
       mouth: lt > 3.4 ? 'smirk' : 'o', mouthScale: 0.9,
       armLZ: lerp(0.3, 2.1, shrug), armRZ: lerp(0.3, 2.1, shrug),
-      armL: -0.45 * shrug, armR: -0.45 * shrug, headTilt: Math.sin(lt * 3) * 0.06}, t);
+      armL: -0.45 * shrug, armR: -0.45 * shrug, headTilt: Math.sin(lt * 2.4) * 0.04}, t);
     milo = {...milo, x: 1.15, rotY: -0.3, eyeOpen: 0.85, mouth: 'grin', mouthScale: 0.8,
       armLZ: lerp(0.3, 1.9, shrug), armRZ: lerp(0.3, 1.9, shrug), armL: -0.4 * shrug, armR: -0.4 * shrug};
-    extras.push(<mesh key="q" position={[0.3, 2.0 + Math.sin(lt * 4) * 0.09, 0.8]} scale={[0.8, 1, 0.5]}>
+    extras.push(<mesh key="q" position={[0.3, 2.0 + Math.sin(lt * 2.8) * 0.05, 0.8]} scale={[0.8, 1, 0.5]}>
       <torusGeometry args={[0.2, 0.075, 12, 28, Math.PI * 1.35]} /><Clay color="#f4c542" rough={0.3} /></mesh>);
     camZ = lerp(7.3, 6.6, easeInOut(seg(lt, 0, dur)));
   }
@@ -688,7 +688,7 @@ export const Full: React.FC = () => {
   const dur = SEGS[idx].dur + 0.2;
   const camZ = lerp(7.9, 7.05, easeInOut(Math.min(1, lt / dur)));
   const camX = idx === 1 ? -0.1 : idx === 5 || idx === 8 ? 0.18 : idx === 0 ? lerp(0.55, 0.05, easeInOut(seg(lt, 1.2, 3.2))) : 0;
-  const shake = idx === 0 && lt > 2.7 ? Math.sin(lt * 55) * 0.03 * Math.exp(-(lt - 2.7) * 5) : 0;
+  const shake = 0; // camera shake dihapus: glide pelan saja
   const dark = idx === 7; // detective scene: dim room, desk-lamp mood
   const bg = dark ? '#232a3d' : idx === 3 ? '#cdbcf0' : idx === 10 ? '#d9c8f0' : '#f2d8ae';
   return (
