@@ -229,6 +229,281 @@ const Overlay: React.FC<{t: number}> = ({t}) => {
   );
 };
 
+// ---------- varied backdrops per scene (Jack-style location changes) ----------
+const B: React.FC<{pos:[number,number,number]; size:[number,number,number]; color:string; rot?:[number,number,number]; rough?:number}> =
+({pos,size,color,rot=[0,0,0],rough=0.7}) => (
+  <mesh position={pos} rotation={rot} castShadow receiveShadow>
+    <boxGeometry args={size} /><Clay color={color} rough={rough} />
+  </mesh>
+);
+const Cy: React.FC<{pos:[number,number,number]; r:number; h:number; color:string; rot?:[number,number,number]}> =
+({pos,r,h,color,rot=[0,0,0]}) => (
+  <mesh position={pos} rotation={rot} castShadow>
+    <cylinderGeometry args={[r,r,h,20]} /><Clay color={color} rough={0.55} />
+  </mesh>
+);
+const Room: React.FC<{wall:string; floor:string; rug:string; trim?:string}> = ({wall,floor,rug,trim}) => (
+  <group>
+    <mesh position={[0,-1.28,1.2]} rotation={[-Math.PI/2,0,0]} receiveShadow>
+      <planeGeometry args={[14,10]} /><meshStandardMaterial color={floor} roughness={0.85} />
+    </mesh>
+    {[-2.4,-1.2,0,1.2,2.4].map((x)=>(
+      <mesh key={x} position={[x,-1.27,1.2]} rotation={[-Math.PI/2,0,0]} receiveShadow>
+        <planeGeometry args={[0.06,10]} /><meshStandardMaterial color={trim??floor} roughness={0.9} />
+      </mesh>
+    ))}
+    <mesh position={[0,1.6,-2.3]} receiveShadow>
+      <planeGeometry args={[14,7]} /><meshStandardMaterial color={wall} roughness={0.95} />
+    </mesh>
+    <mesh position={[0,-1.26,0.55]} rotation={[-Math.PI/2,0,0]} receiveShadow>
+      <circleGeometry args={[2.0,36]} /><meshStandardMaterial color={rug} roughness={0.95} />
+    </mesh>
+    <mesh position={[0,-1.255,0.55]} rotation={[-Math.PI/2,0,0]} receiveShadow>
+      <circleGeometry args={[1.5,36]} /><meshStandardMaterial color={wall} roughness={0.95} />
+    </mesh>
+    <B pos={[0,-1.12,-2.24]} size={[7,0.32,0.08]} color={trim??'#ffffff'} />
+  </group>
+);
+const Win: React.FC<{x:number; y?:number; sky:string; glow?:string; curtain:string}> = ({x,y=2.2,sky,glow,curtain}) => (
+  <group position={[x,y,-2.22]}>
+    <B pos={[0,0,0]} size={[1.45,1.75,0.09]} color="#fff6e8" />
+    <mesh position={[0,0,0.06]}><planeGeometry args={[1.24,1.54]} />
+      <meshStandardMaterial color={sky} emissive={glow??sky} emissiveIntensity={0.55} roughness={0.35} /></mesh>
+    <mesh position={[0.34,0.42,0.08]}><circleGeometry args={[0.17,24]} /><meshBasicMaterial color="#fff3c4" /></mesh>
+    <B pos={[0,0,0.07]} size={[0.07,1.54,0.03]} color="#fff6e8" />
+    <B pos={[0,0,0.07]} size={[1.24,0.07,0.03]} color="#fff6e8" />
+    <B pos={[-0.82,0.08,0.1]} size={[0.3,1.95,0.08]} color={curtain} />
+    <B pos={[0.82,0.08,0.1]} size={[0.3,1.95,0.08]} color={curtain} />
+    <Cy pos={[0,1.02,0.12]} r={0.035} h={2.0} color="#8a5a3b" rot={[0,0,Math.PI/2]} />
+  </group>
+);
+const Plant: React.FC<{x:number; z?:number; s?:number}> = ({x,z=-1.55,s=1}) => (
+  <group position={[x,-1.28,z]} scale={s}>
+    <Cy pos={[0,0.28,0]} r={0.3} h={0.56} color="#b5443c" />
+    <Cy pos={[0,0.85,0]} r={0.05} h={0.7} color="#5b3a24" />
+    {[0,1,2,3,4,5].map((i)=>(
+      <mesh key={i} position={[Math.sin(i*1.05)*0.3,1.3+((i*37)%3)*0.16,Math.cos(i*1.05)*0.18]}
+        rotation={[Math.cos(i*1.05)*0.7,0,Math.sin(i*1.05)*0.7]} castShadow>
+        <capsuleGeometry args={[0.09,0.42,4,10]} /><Clay color={i%2?'#3f9155':'#57b06a'} rough={0.5} />
+      </mesh>
+    ))}
+  </group>
+);
+const Pic: React.FC<{x:number; y:number; c1:string; c2:string; w?:number}> = ({x,y,c1,c2,w=0.85}) => (
+  <group position={[x,y,-2.2]}>
+    <B pos={[0,0,0]} size={[w,w*1.2,0.07]} color="#5b3a24" />
+    <mesh position={[0,0,0.05]}><planeGeometry args={[w-0.16,w*1.2-0.16]} />
+      <meshStandardMaterial color={c1} roughness={0.8} /></mesh>
+    <mesh position={[0,-0.12,0.07]}><circleGeometry args={[w*0.24,24]} />
+      <meshStandardMaterial color={c2} roughness={0.8} /></mesh>
+    <B pos={[0,-w*0.42,0.07]} size={[w-0.2,0.16,0.02]} color={c2} />
+  </group>
+);
+const Sofa: React.FC<{color:string; cushion:string}> = ({color,cushion}) => (
+  <group position={[0,-0.72,-1.55]}>
+    <B pos={[0,0.62,-0.28]} size={[3.5,1.25,0.5]} color={color} rough={0.85} />
+    <B pos={[0,0.05,0]} size={[3.5,0.62,1.05]} color={color} rough={0.85} />
+    <B pos={[-1.72,0.42,0]} size={[0.48,1.05,1.1]} color={color} rough={0.85} />
+    <B pos={[1.72,0.42,0]} size={[0.48,1.05,1.1]} color={color} rough={0.85} />
+    {[-1.08,0,1.08].map((x)=>(
+      <B key={x} pos={[x,0.42,0.08]} size={[1.0,0.34,0.9]} color={cushion} rough={0.9} />
+    ))}
+    <B pos={[-1.15,0.78,-0.05]} size={[0.55,0.55,0.22]} color="#f4d35e" rot={[0,0,0.18]} rough={0.9} />
+    <B pos={[1.2,0.78,-0.05]} size={[0.55,0.55,0.22]} color="#e2725b" rot={[0,0,-0.15]} rough={0.9} />
+    {[-1.45,1.45].map((x)=>(<Cy key={x} pos={[x,-0.42,0.35]} r={0.07} h={0.28} color="#5b3a24" />))}
+  </group>
+);
+const FloorLamp: React.FC<{x:number; shade:string}> = ({x,shade}) => (
+  <group position={[x,-1.28,-1.35]}>
+    <Cy pos={[0,0.05,0]} r={0.3} h={0.1} color="#3a3a3a" />
+    <Cy pos={[0,1.25,0]} r={0.045} h={2.4} color="#3a3a3a" />
+    <mesh position={[0,2.62,0]} castShadow>
+      <coneGeometry args={[0.52,0.72,26,1,true]} /><Clay color={shade} rough={0.6} />
+    </mesh>
+    <mesh position={[0,2.42,0]}><sphereGeometry args={[0.16,16,12]} />
+      <meshStandardMaterial color="#ffd98a" emissive="#ffb84d" emissiveIntensity={2.4} /></mesh>
+  </group>
+);
+const Shelf: React.FC<{x:number; y:number}> = ({x,y}) => (
+  <group position={[x,y,-2.05]}>
+    <B pos={[0,0,0]} size={[1.7,0.09,0.42]} color="#8a5a3b" />
+    {[-0.65,-0.42,-0.2,0.05,0.3,0.58].map((bx,i)=>(
+      <B key={bx} pos={[bx,0.3,0]} size={[0.17,0.52+((i*29)%3)*0.08,0.3]}
+        color={['#c62f4d','#f4d35e','#3a6bd9','#3f9155','#e2725b','#7a4fd0'][i]} rot={[0,0,i===5?0.22:0]} />
+    ))}
+  </group>
+);
+const LivingRoom: React.FC<{wall:string; sofa:string; cushion:string; rug:string; sky:string; curtain:string; lamp:string}> =
+({wall,sofa,cushion,rug,sky,curtain,lamp}) => (
+  <group>
+    <Room wall={wall} floor="#9a6a42" rug={rug} trim="#6f4527" />
+    <Win x={-1.55} sky={sky} curtain={curtain} />
+    <Pic x={0.75} y={2.55} c1="#bfe3f2" c2="#e2725b" />
+    <Pic x={1.65} y={2.35} c1="#f7ead0" c2="#3f9155" w={0.62} />
+    <Shelf x={0.85} y={1.35} />
+    <Sofa color={sofa} cushion={cushion} />
+    <FloorLamp x={2.05} shade={lamp} />
+    <Plant x={-2.05} s={0.95} />
+    {/* coffee table edge in front */}
+    <group position={[0,-1.28,1.55]}>
+      <B pos={[0,0.34,0]} size={[2.2,0.12,0.85]} color="#7a4a2b" />
+      {[-0.95,0.95].map((x)=>(<B key={x} pos={[x,0.15,0]} size={[0.12,0.32,0.7]} color="#5b3a24" />))}
+      <Cy pos={[-0.55,0.52,0]} r={0.13} h={0.24} color="#e2725b" />
+      <B pos={[0.45,0.46,0]} size={[0.55,0.09,0.4]} color="#3a6bd9" rot={[0,0.3,0]} />
+    </group>
+  </group>
+);
+const Bedroom: React.FC = () => (
+  <group>
+    <Room wall="#cdbcf0" floor="#7a5a8a" rug="#8a6fc0" trim="#5e4470" />
+    <Win x={1.5} sky="#2a3a6e" glow="#1d2a52" curtain="#7a4fd0" />
+    <Pic x={-1.45} y={2.6} c1="#f2c6de" c2="#f4d35e" />
+    <Shelf x={-1.25} y={1.5} />
+    {/* bed behind characters */}
+    <group position={[-0.25,-1.28,-1.5]}>
+      <B pos={[-1.75,0.95,-0.1]} size={[0.28,2.0,1.25]} color="#6b4a8a" />
+      <B pos={[0,0.42,0]} size={[3.7,0.55,1.35]} color="#f2e8ff" rough={0.9} />
+      <B pos={[0.35,0.58,0.06]} size={[3.0,0.34,1.42]} color="#7a4fd0" rough={0.9} />
+      <B pos={[0.35,0.72,0.08]} size={[3.0,0.1,1.44]} color="#f06bb4" rough={0.9} />
+      <B pos={[-1.25,0.82,0]} size={[0.95,0.34,1.0]} color="#ffffff" rot={[0,0,0.1]} rough={0.95} />
+      <B pos={[-0.35,0.8,0.1]} size={[0.6,0.5,0.24]} color="#f4d35e" rot={[0,0,-0.2]} rough={0.9} />
+    </group>
+    {/* nightstand + lamp */}
+    <group position={[1.95,-1.28,-1.3]}>
+      <B pos={[0,0.42,0]} size={[0.85,0.85,0.8]} color="#8a5a3b" />
+      <B pos={[0,0.62,0.42]} size={[0.65,0.3,0.04]} color="#6f4527" />
+      <mesh position={[0,0.62,0.46]}><sphereGeometry args={[0.06,12,10]} /><Clay color="#f4d35e" /></mesh>
+      <Cy pos={[0,1.12,0]} r={0.05} h={0.55} color="#3a3a3a" />
+      <mesh position={[0,1.52,0]} castShadow><coneGeometry args={[0.4,0.52,24,1,true]} /><Clay color="#f4a9c8" rough={0.6} /></mesh>
+      <mesh position={[0,1.38,0]}><sphereGeometry args={[0.13,16,12]} />
+        <meshStandardMaterial color="#ffd98a" emissive="#ffb84d" emissiveIntensity={2.2} /></mesh>
+    </group>
+    <Plant x={-2.1} s={0.8} />
+    {/* string lights */}
+    {[-1.8,-1.2,-0.6,0,0.6,1.2,1.8].map((x,i)=>(
+      <mesh key={x} position={[x,3.55-Math.abs(x)*0.14,-2.1]}><sphereGeometry args={[0.07,12,10]} />
+        <meshStandardMaterial color="#ffd98a" emissive={['#ffb84d','#f06bb4','#7fd4ff'][i%3]} emissiveIntensity={1.8} /></mesh>
+    ))}
+  </group>
+);
+const Dining: React.FC = () => (
+  <group>
+    <Room wall="#f6cfa5" floor="#8a5a3b" rug="#c65a3a" trim="#6f4527" />
+    <Win x={-1.6} sky="#a8d8f0" glow="#cfeaf8" curtain="#e2725b" />
+    <Pic x={1.35} y={2.65} c1="#f7ead0" c2="#c62f4d" />
+    <Shelf x={1.3} y={1.55} />
+    {/* door right */}
+    <group position={[2.25,0.35,-2.18]}>
+      <B pos={[0,0,0]} size={[1.15,3.3,0.1]} color="#7a4a2b" />
+      <B pos={[0,0.55,0.07]} size={[0.85,1.5,0.04]} color="#8a5a3b" />
+      <B pos={[0,-0.95,0.07]} size={[0.85,1.1,0.04]} color="#8a5a3b" />
+      <mesh position={[-0.42,0,0.12]}><sphereGeometry args={[0.08,14,10]} /><Clay color="#f4c542" rough={0.3} /></mesh>
+    </group>
+    {/* dining table behind, plates + mugs */}
+    <group position={[0,-1.28,-1.35]}>
+      <B pos={[0,0.98,0]} size={[3.6,0.16,1.25]} color="#a06a42" rough={0.45} />
+      {[-1.55,1.55].map((x)=>(<B key={x} pos={[x,0.48,0]} size={[0.2,0.96,1.0]} color="#7a4a2b" />))}
+      {[-1.15,0,1.15].map((x)=>(
+        <group key={x} position={[x,1.1,0.15]}>
+          <Cy pos={[0,0,0]} r={0.34} h={0.06} color="#ffffff" />
+          <mesh position={[0,0.07,0]} scale={[1,0.45,1]}><sphereGeometry args={[0.2,18,12]} /><Clay color="#f4d35e" /></mesh>
+          <Cy pos={[0.48,0.1,-0.15]} r={0.11} h={0.24} color="#e2725b" />
+        </group>
+      ))}
+      <Cy pos={[0.55,1.28,-0.3]} r={0.14} h={0.45} color="#ff8c1a" />
+    </group>
+    {/* chair backs peeking sides */}
+    {[-1.95,1.95].map((x)=>(
+      <group key={x} position={[x,-1.28,-0.75]}>
+        <B pos={[0,0.95,0]} size={[0.75,1.15,0.14]} color="#3e6b5e" />
+        <B pos={[0,0.5,0.3]} size={[0.8,0.14,0.75]} color="#356052" />
+      </group>
+    ))}
+    {/* pendant over table */}
+    <group position={[0,3.55,-0.9]}>
+      <Cy pos={[0,0.65,0]} r={0.025} h={1.3} color="#333333" />
+      <mesh castShadow><coneGeometry args={[0.62,0.6,28,1,true]} /><Clay color="#3e6b5e" rough={0.4} /></mesh>
+      <mesh position={[0,-0.24,0]}><sphereGeometry args={[0.15,16,12]} />
+        <meshStandardMaterial color="#ffd98a" emissive="#ffb84d" emissiveIntensity={2.4} /></mesh>
+    </group>
+    <Plant x={-2.15} s={0.85} />
+  </group>
+);
+const Detective: React.FC = () => (
+  <group>
+    <Room wall="#232a3d" floor="#2e2a33" rug="#3d2f45" trim="#171c29" />
+    {/* blinds window, moonlight slits */}
+    <group position={[-1.55,2.25,-2.22]}>
+      <B pos={[0,0,0]} size={[1.5,1.9,0.09]} color="#10141f" />
+      {[0.75,0.45,0.15,-0.15,-0.45,-0.75].map((y)=>(
+        <B key={y} pos={[0,y,0.07]} size={[1.3,0.16,0.03]} color="#9fc4e8" rot={[0.25,0,0]} rough={0.35} />
+      ))}
+    </group>
+    {/* evidence board */}
+    <group position={[1.15,2.35,-2.2]}>
+      <B pos={[0,0,0]} size={[1.9,1.55,0.08]} color="#8a5a3b" />
+      <B pos={[0,0,0.05]} size={[1.72,1.37,0.03]} color="#c9a06a" />
+      {[[-0.55,0.35],[0.05,0.45],[0.6,0.3],[-0.3,-0.35],[0.45,-0.4]].map(([x,y],i)=>(
+        <group key={i} position={[x,y,0.09]} rotation={[0,0,(i-2)*0.09]}>
+          <B pos={[0,0,0]} size={[0.42,0.52,0.02]} color="#fff6e8" />
+          <mesh position={[0,0.08,0.02]}><circleGeometry args={[0.11,18]} />
+            <meshStandardMaterial color={['#f5821f','#b8a9e8','#ff8c1a','#a8d93a','#f06bb4'][i]} roughness={0.8} /></mesh>
+          <mesh position={[0,0.3,0.03]}><sphereGeometry args={[0.045,10,8]} /><Clay color="#d93a3a" /></mesh>
+        </group>
+      ))}
+      <B pos={[0.02,0.38,0.1]} size={[1.2,0.025,0.02]} color="#d93a3a" rot={[0,0,-0.06]} />
+      <B pos={[0.08,-0.02,0.1]} size={[0.95,0.025,0.02]} color="#d93a3a" rot={[0,0,0.55]} />
+    </group>
+    <Shelf x={-1.45} y={1.05} />
+    {/* desk + green banker's lamp */}
+    <group position={[0.55,-1.28,-1.45]}>
+      <B pos={[0,0.92,0]} size={[3.1,0.16,1.15]} color="#4a3220" rough={0.45} />
+      {[-1.35,1.35].map((x)=>(<B key={x} pos={[x,0.45,0]} size={[0.55,0.9,0.95]} color="#3a2818" />))}
+      <B pos={[-0.6,1.04,0.15]} size={[0.7,0.05,0.5]} color="#fff6e8" rot={[0,0.25,0]} />
+      <B pos={[0.25,1.04,-0.1]} size={[0.6,0.09,0.45]} color="#7a1f2b" rot={[0,-0.2,0]} />
+      <group position={[1.15,1.0,-0.15]}>
+        <Cy pos={[0,0.06,0]} r={0.24} h={0.1} color="#8a6a2b" />
+        <Cy pos={[0,0.42,0]} r={0.04} h={0.7} color="#8a6a2b" />
+        <mesh position={[0,0.86,0]} scale={[1.35,0.75,0.9]} castShadow>
+          <sphereGeometry args={[0.34,24,16]} />
+          <meshStandardMaterial color="#1e7a4d" emissive="#2fae66" emissiveIntensity={0.85} roughness={0.3} />
+        </mesh>
+        <mesh position={[0,0.72,0.12]}><sphereGeometry args={[0.13,16,12]} />
+          <meshStandardMaterial color="#ffe9a8" emissive="#ffcf6e" emissiveIntensity={2.6} /></mesh>
+      </group>
+    </group>
+    <Plant x={-2.1} s={0.8} />
+  </group>
+);
+const MorningKitchen: React.FC<{flip?:boolean; bright?:boolean}> = ({flip=false,bright=false}) => (
+  <group>
+    <group position={[flip?0.55:-0.55,0,flip?0.25:0.1]} scale={flip?1.06:1.12}>
+      <Kitchen fridgeGlow={bright?1.4:1} />
+    </group>
+    {/* morning sun patch + bright window card on the open side */}
+    <Win x={flip?1.45:-1.45} y={2.55} sky={bright?'#bfe8ff':'#ffd9a0'} glow={bright?'#dff4ff':'#ffe3b3'} curtain={bright?'#7fb8a4':'#e2725b'} />
+    <mesh position={[flip?-0.9:0.9,-1.24,0.9]} rotation={[-Math.PI/2,0,flip?0.5:-0.5]} receiveShadow>
+      <planeGeometry args={[2.6,1.5]} />
+      <meshStandardMaterial color="#ffe3a8" transparent opacity={bright?0.5:0.38} roughness={1} />
+    </mesh>
+  </group>
+);
+const Backdrop: React.FC<{idx:number}> = ({idx}) => {
+  switch (idx) {
+    case 0: return <Kitchen fridgeGlow={1} />;                       // dapur kulkas (hook)
+    case 1: return <MorningKitchen />;                               // dapur pagi, sudut beda
+    case 2: return <LivingRoom wall="#bfe0d4" sofa="#2e7d74" cushion="#3f9a8d" rug="#e2725b" sky="#a8d8f0" curtain="#f4d35e" lamp="#f4d35e" />; // ruang tamu
+    case 3: return <Bedroom />;                                      // kamar tidur
+    case 4: return <Dining />;                                       // meja makan
+    case 5: return <MorningKitchen flip />;                          // dapur pagi sisi lain
+    case 6: return <LivingRoom wall="#f6d9b8" sofa="#c65a3a" cushion="#d97a52" rug="#2e7d74" sky="#ffd9a0" curtain="#2e7d74" lamp="#e2725b" />; // ruang tamu hangat
+    case 7: return <Detective />;                                    // gelap + lampu meja
+    case 8: return <Kitchen fridgeGlow={1} />;                       // kulkas label
+    case 9: return <MorningKitchen bright />;                        // dapur cerah
+    default: return <LivingRoom wall="#d9c8f0" sofa="#6a4fa3" cushion="#8266bd" rug="#f4d35e" sky="#2a3a6e" curtain="#f06bb4" lamp="#f4a9c8" />; // ruang tamu malam
+  }
+};
+
 // ---------- scenes ----------
 const Scene: React.FC<{t: number}> = ({t}) => {
   const idx = Math.max(0, SEGS.findIndex((s, i) => t < (SEGS[i + 1]?.start ?? TOTAL)));
@@ -393,7 +668,7 @@ const Scene: React.FC<{t: number}> = ({t}) => {
 
   return (
     <>
-      <Kitchen fridgeGlow={1} />
+      <Backdrop idx={idx} />
       {showMilo && <Milo p={milo} />}
       {bottle && <Bottle {...bottle} />}
       {showPip && <Pip p={pip} />}
@@ -414,8 +689,10 @@ export const Full: React.FC = () => {
   const camZ = lerp(7.9, 7.05, easeInOut(Math.min(1, lt / dur)));
   const camX = idx === 1 ? -0.1 : idx === 5 || idx === 8 ? 0.18 : idx === 0 ? lerp(0.55, 0.05, easeInOut(seg(lt, 1.2, 3.2))) : 0;
   const shake = idx === 0 && lt > 2.7 ? Math.sin(lt * 55) * 0.03 * Math.exp(-(lt - 2.7) * 5) : 0;
+  const dark = idx === 7; // detective scene: dim room, desk-lamp mood
+  const bg = dark ? '#232a3d' : idx === 3 ? '#cdbcf0' : idx === 10 ? '#d9c8f0' : '#f2d8ae';
   return (
-    <AbsoluteFill style={{backgroundColor: '#f2d8ae'}}>
+    <AbsoluteFill style={{backgroundColor: bg}}>
       <ThreeCanvas
         width={width}
         height={height}
@@ -424,11 +701,11 @@ export const Full: React.FC = () => {
         shadows
         onCreated={({camera}) => camera.lookAt(0, 0.55, 0)}
       >
-        <color attach="background" args={['#f2d8ae']} />
-        <ambientLight intensity={0.85} />
+        <color attach="background" args={[bg]} />
+        <ambientLight intensity={dark ? 0.42 : 0.85} />
         <hemisphereLight args={['#fff2dd', '#8a5a3b', 0.55]} />
         <directionalLight
-          position={[3.5, 6, 5]} intensity={1.9} color="#ffe3b3" castShadow
+          position={[3.5, 6, 5]} intensity={dark ? 0.85 : 1.9} color="#ffe3b3" castShadow
           shadow-mapSize-width={1024} shadow-mapSize-height={1024}
           shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={6} shadow-camera-bottom={-3}
         />
