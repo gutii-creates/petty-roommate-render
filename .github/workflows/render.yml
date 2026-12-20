@@ -1,13 +1,13 @@
 name: Render Petty Roommate paralel (11 adegan)
 
 # 11 adegan composition "Full" dirender BERSAMAAN (matrix), lalu job merge
-# menggabungkan video + audio final-mix.wav. Caption & kartu Reddit sudah
+# menggabungkan video + audio final-mix-video2.wav. Caption & kartu Reddit sudah
 # terbakar di frame, jadi merge tidak perlu render ulang.
 # Repo root diasumsikan folder cartoon3d/ (project Remotion ada di app/).
 # Runner standar TIDAK punya GPU: WebGL software lewat --gl=swangle.
 #
-# Batas frame mengikuti SEGS di app/src/Full.tsx (TOTAL 56.263 dtk, 30fps,
-# 1688 frame). Kalau timing naskah berubah, update ranges di matrix ini.
+# Batas frame mengikuti SEGS video2 alarm di app/src/Full.tsx (TOTAL 64.6 dtk, 30fps,
+# 1938 frame). Kalau timing naskah berubah, update ranges di matrix ini.
 
 on:
   workflow_dispatch:
@@ -33,17 +33,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {scene: 1,  frames: "0-161"}
-          - {scene: 2,  frames: "162-334"}
-          - {scene: 3,  frames: "335-479"}
-          - {scene: 4,  frames: "480-638"}
-          - {scene: 5,  frames: "639-770"}
-          - {scene: 6,  frames: "771-926"}
-          - {scene: 7,  frames: "927-1033"}
-          - {scene: 8,  frames: "1034-1152"}
-          - {scene: 9,  frames: "1153-1346"}
-          - {scene: 10, frames: "1347-1509"}
-          - {scene: 11, frames: "1510-1687"}
+          - {scene: 1, frames: "0-194"}
+          - {scene: 2, frames: "195-379"}
+          - {scene: 3, frames: "380-516"}
+          - {scene: 4, frames: "517-726"}
+          - {scene: 5, frames: "727-891"}
+          - {scene: 6, frames: "892-1073"}
+          - {scene: 7, frames: "1074-1178"}
+          - {scene: 8, frames: "1179-1301"}
+          - {scene: 9, frames: "1302-1507"}
+          - {scene: 10, frames: "1508-1738"}
+          - {scene: 11, frames: "1739-1937"}
     defaults:
       run:
         working-directory: app
@@ -108,21 +108,21 @@ jobs:
       - name: Install ffmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
-      - name: Concat video + mux audio final-mix.wav
+      - name: Concat video + mux audio final-mix-video2.wav
         run: |
           ls -lh scenes/
           for f in scenes/scene-*.mp4; do echo "file '$PWD/$f'"; done | sort > concat.txt
           cat concat.txt
           ffmpeg -y -f concat -safe 0 -i concat.txt -c copy video-only.mp4
-          ffmpeg -y -i video-only.mp4 -i app/public/final-mix.wav \
+          ffmpeg -y -i video-only.mp4 -i app/public/final-mix-video2.wav \
             -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k \
-            -shortest -movflags +faststart final-cartoon3d-video1.mp4
+            -shortest -movflags +faststart final-video2-alarm.mp4
           ffprobe -v error -show_entries format=duration,size \
-            -of default=noprint_wrappers=1 final-cartoon3d-video1.mp4
+            -of default=noprint_wrappers=1 final-video2-alarm.mp4
 
       - uses: actions/upload-artifact@v4
         with:
-          name: final-cartoon3d-video1
-          path: final-cartoon3d-video1.mp4
+          name: final-video2-alarm
+          path: final-video2-alarm.mp4
           if-no-files-found: error
           retention-days: 14
