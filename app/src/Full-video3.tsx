@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
-import {Arm, Brows, Clay, Eye, Leg, Mouth, Pose, easeInOut, lerp, seg} from './Hook';
+import {Arm, Brows, Clay, Eye, Leg, Milo, Mouth, Pip, Pose, easeInOut, lerp, seg} from './Hook';
 
 // Video 3 SENDOK — visual persis script Gutii, jangan diubah.
 // Karakter script: Biru Toska (protagonis), Si Oranye (teman sekamar), Hijau Lime (komentator).
@@ -367,11 +367,22 @@ const Blob: React.FC<{p:Pose; color:string; belly:string; sleeve:string; shoe:st
     </group>
   </group>
 );
-const Toska: React.FC<{p:Pose; red?:number; z?:number; s?:number}> = ({p,red,z,s}) => (
-  <Blob p={p} color="#12b5a5" belly="#8fe8dc" sleeve="#0e7c86" shoe="#26355e" red={red} z={z} s={s} />
+// karakter versi 1 pilihan Gutii: Toska hoodie kuning (Pip) + Oranye piyama mint (Milo)
+const Toska: React.FC<{p:Pose; red?:number; z?:number; s?:number}> = ({p,red=0,z,s=1}) => (
+  <group position={[0,0,(z ?? 0.38) - 0.38]} scale={s}>
+    <Pip p={p} />
+    {red > 0 && (
+      <mesh position={[p.x, p.y + 0.3, 0.95]} scale={[1.0, 0.85, 0.4]}>
+        <sphereGeometry args={[0.55, 28, 20]} />
+        <meshPhysicalMaterial color="#ff5a4d" transparent opacity={red * 0.35} roughness={0.4} clearcoat={0.5} />
+      </mesh>
+    )}
+  </group>
 );
-const Orange: React.FC<{p:Pose; z?:number; s?:number}> = ({p,z,s}) => (
-  <Blob p={p} color="#f5821f" belly="#ffb25e" sleeve="#26355e" shoe="#26355e" shape="tall" z={z} s={s} />
+const Orange: React.FC<{p:Pose; z?:number; s?:number}> = ({p,z,s=1}) => (
+  <group position={[0,0,z ?? 0.38]} scale={s}>
+    <Milo p={p} />
+  </group>
 );
 const Lime: React.FC<{p:Pose; z?:number; s?:number}> = ({p,z,s}) => (
   <Blob p={p} color="#a8d93a" belly="#d8f29a" sleeve="#3f9155" shoe="#26355e" shape="square" z={z} s={s} />

@@ -10,8 +10,8 @@ export const easeInOut = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 *
 export const lerp = (a: number, b: number, x: number) => a + (b - a) * x;
 
 // glossy clay material
-export const Clay: React.FC<{color: string; rough?: number}> = ({color, rough = 0.32}) => (
-  <meshPhysicalMaterial color={color} roughness={rough} clearcoat={0.75} clearcoatRoughness={0.35} />
+export const Clay: React.FC<{color: string; rough?: number}> = ({color, rough = 0.2}) => (
+  <meshPhysicalMaterial color={color} roughness={rough} clearcoat={0.9} clearcoatRoughness={0.22} />
 );
 
 export type Pose = {
@@ -32,15 +32,15 @@ export const Eye: React.FC<{x: number; open: number; scale: number; px: number; 
 ) : (
   <group position={[x, 0.16, 0.60]} scale={[scale, Math.max(0.08, open) * scale, scale]}>
     <mesh castShadow>
-      <sphereGeometry args={[0.135, 24, 18]} />
+      <sphereGeometry args={[0.16, 32, 24]} />
       <meshPhysicalMaterial color="#ffffff" roughness={0.15} clearcoat={1} />
     </mesh>
-    <mesh position={[px, py, 0.105]}>
-      <sphereGeometry args={[0.062, 20, 14]} />
+    <mesh position={[px, py, 0.125]}>
+      <sphereGeometry args={[0.082, 24, 18]} />
       <meshPhysicalMaterial color="#2b1a12" roughness={0.1} clearcoat={1} />
     </mesh>
-    <mesh position={[px + 0.025, py + 0.03, 0.155]}>
-      <sphereGeometry args={[0.02, 10, 8]} />
+    <mesh position={[px + 0.03, py + 0.04, 0.19]}>
+      <sphereGeometry args={[0.028, 12, 10]} />
       <meshBasicMaterial color="#ffffff" />
     </mesh>
   </group>
@@ -118,7 +118,7 @@ export const Leg: React.FC<{side: 1 | -1; rotX: number; color: string; shoe: str
 export const Brows: React.FC<{y: number; angry: number; color: string}> = ({y, angry, color}) => (
   <group position={[0, 0.42 + y, 0.60]}>
     {([-1, 1] as const).map((s) => (
-      <mesh key={s} position={[s * 0.24, -angry * 0.03, 0]} rotation={[0, 0, s * (-0.12 - angry * 0.55)]} scale={[1, 1, 0.6]}>
+      <mesh key={s} position={[s * 0.24, -angry * 0.03, 0]} rotation={[0, 0, Math.PI / 2 + s * (0.12 + angry * 0.5)]} scale={[1, 1, 0.6]}>
         <capsuleGeometry args={[0.035, 0.16, 4, 10]} />
         <Clay color={color} rough={0.55} />
       </mesh>
@@ -126,120 +126,137 @@ export const Brows: React.FC<{y: number; angry: number; color: string}> = ({y, a
   </group>
 );
 
+// ---------- KARAKTER VERSI 1 (pilihan Gutii): Toska hoodie kuning + Oranye piyama mint ----------
 export const Pip: React.FC<{p: Pose}> = ({p}) => (
   <group position={[p.x, p.y, 0.38]} rotation={[0, p.rotY, 0]} scale={[p.squashX, p.squashY, 1]}>
-    <Leg side={-1} rotX={p.legL} color="#f5821f" shoe="#26355e" />
-    <Leg side={1} rotX={p.legR} color="#f5821f" shoe="#26355e" />
-    {/* body blob */}
-    <mesh position={[0, 0, 0]} scale={[1, 1.08, 0.92]} castShadow>
-      <sphereGeometry args={[0.74, 40, 30]} />
-      <Clay color="#f5821f" />
+    <Leg side={-1} rotX={p.legL} color="#0fb5a8" shoe="#0fb5a8" />
+    <Leg side={1} rotX={p.legR} color="#0fb5a8" shoe="#0fb5a8" />
+    {/* badan blob toska bulat chubby */}
+    <mesh position={[0, 0.02, 0]} scale={[1.04, 1.1, 0.94]} castShadow>
+      <sphereGeometry args={[0.74, 48, 36]} />
+      <Clay color="#12b5a5" />
     </mesh>
-    {/* navy hoodie lower shell */}
-    <mesh position={[0, -0.06, 0.015]} scale={[1.015, 1.09, 0.935]} castShadow>
-      <sphereGeometry args={[0.74, 40, 30, 0, Math.PI * 2, Math.PI * 0.52, Math.PI * 0.48]} />
-      <Clay color="#26355e" rough={0.45} />
+    {/* hoodie kuning mustard: shell bawah besar */}
+    <mesh position={[0, -0.10, 0.02]} scale={[1.07, 1.12, 0.97]} castShadow>
+      <sphereGeometry args={[0.74, 48, 36, 0, Math.PI * 2, Math.PI * 0.44, Math.PI * 0.56]} />
+      <Clay color="#f5b921" rough={0.32} />
     </mesh>
-    {/* belly opening */}
-    <mesh position={[0, -0.34, 0.55]} scale={[0.72, 0.95, 0.42]}>
-      <sphereGeometry args={[0.42, 28, 20]} />
-      <Clay color="#ffb25e" />
+    {/* kerah hood melingkari leher */}
+    <mesh position={[0, 0.16, 0.06]} rotation={[Math.PI / 2 - 0.35, 0, 0]} scale={[1.05, 0.92, 1]} castShadow>
+      <torusGeometry args={[0.52, 0.11, 18, 44]} />
+      <Clay color="#e8a812" rough={0.35} />
     </mesh>
-    <Arm side={-1} rotX={p.armL} rotZ={p.armLZ} color="#f5821f" sleeve="#26355e" />
-    <Arm side={1} rotX={p.armR} rotZ={p.armRZ} color="#f5821f" sleeve="#26355e" />
+    {/* kantong kangaroo */}
+    <mesh position={[0, -0.52, 0.52]} scale={[1.15, 0.72, 0.42]} castShadow>
+      <sphereGeometry args={[0.34, 32, 22]} />
+      <Clay color="#f0ae14" rough={0.35} />
+    </mesh>
+    {([-1, 1] as const).map((sd) => (
+      <mesh key={sd} position={[sd * 0.34, -0.46, 0.60]} rotation={[0.3, 0, sd * 0.7]} scale={[1, 1, 0.5]}>
+        <capsuleGeometry args={[0.045, 0.2, 6, 12]} />
+        <Clay color="#d99a0a" rough={0.4} />
+      </mesh>
+    ))}
+    {/* tali hoodie + ujungnya */}
+    {([-1, 1] as const).map((sd) => (
+      <group key={sd}>
+        <mesh position={[sd * 0.17, -0.14, 0.68]} rotation={[0.08, 0, sd * 0.05]} castShadow>
+          <capsuleGeometry args={[0.035, 0.3, 6, 12]} />
+          <Clay color="#f7c948" rough={0.4} />
+        </mesh>
+        <mesh position={[sd * 0.18, -0.36, 0.69]}>
+          <sphereGeometry args={[0.05, 14, 10]} />
+          <Clay color="#e8a812" rough={0.4} />
+        </mesh>
+      </group>
+    ))}
+    {/* rib bawah hoodie */}
+    <mesh position={[0, -0.78, 0.02]} rotation={[Math.PI / 2, 0, 0]} scale={[1.06, 0.95, 1]}>
+      <torusGeometry args={[0.62, 0.055, 14, 44]} />
+      <Clay color="#e8a812" rough={0.4} />
+    </mesh>
+    <Arm side={-1} rotX={p.armL} rotZ={p.armLZ} color="#12b5a5" sleeve="#f5b921" />
+    <Arm side={1} rotX={p.armR} rotZ={p.armRZ} color="#12b5a5" sleeve="#f5b921" />
     <group position={[0, 0.28, 0]} rotation={[p.headTilt, p.headTurn, 0]}>
-      <Eye x={-0.24} open={p.eyeOpen} scale={p.eyeScale} px={p.pupilX} py={p.pupilY} />
-      <Eye x={0.24} open={p.eyeOpen} scale={p.eyeScale} px={p.pupilX} py={p.pupilY} />
-      <Brows y={p.browY} angry={p.browAngry} color="#7a3b12" />
-      {/* freckles */}
-      {([-1, 1] as const).map((s) => (
-        <group key={s}>
-          {[0, 1, 2].map((i) => (
-            <mesh key={i} position={[s * (0.40 + i * 0.07), -0.10 - (i % 2) * 0.05, 0.56]} scale={[1, 1, 0.35]}>
-              <sphereGeometry args={[0.022, 8, 8]} />
-              <Clay color="#a85a1e" rough={0.6} />
-            </mesh>
-          ))}
-        </group>
+      <Eye x={-0.25} open={p.eyeOpen} scale={p.eyeScale * 1.02} px={p.pupilX} py={p.pupilY} />
+      <Eye x={0.25} open={p.eyeOpen} scale={p.eyeScale * 1.02} px={p.pupilX} py={p.pupilY} />
+      <Brows y={p.browY} angry={p.browAngry} color="#0a6e66" />
+      {/* pipi pink bulat */}
+      {([-1, 1] as const).map((sd) => (
+        <mesh key={sd} position={[sd * 0.47, -0.13, 0.50]} scale={[1, 0.92, 0.38]}>
+          <sphereGeometry args={[0.135, 24, 18]} />
+          <Clay color="#ff8fa3" rough={0.35} />
+        </mesh>
       ))}
-      <mesh position={[-0.47, -0.16, 0.48]} scale={[1, 0.7, 0.4]}>
-        <sphereGeometry args={[0.11, 16, 12]} />
-        <Clay color="#ff9d5c" />
-      </mesh>
-      <mesh position={[0.47, -0.16, 0.48]} scale={[1, 0.7, 0.4]}>
-        <sphereGeometry args={[0.11, 16, 12]} />
-        <Clay color="#ff9d5c" />
-      </mesh>
       <Mouth kind={p.mouth} s={p.mouthScale} />
-      {/* beanie */}
-      <mesh position={[0, 0.52, -0.02]} rotation={[-0.12, 0, 0.06]} scale={[1, 0.82, 0.95]} castShadow>
-        <sphereGeometry args={[0.53, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.52]} />
-        <Clay color="#0e7c86" rough={0.55} />
-      </mesh>
-      <mesh position={[0, 0.55, 0]} rotation={[Math.PI / 2 - 0.12, 0, 0]} scale={[1, 0.95, 1]} castShadow>
-        <torusGeometry args={[0.45, 0.065, 14, 36]} />
-        <Clay color="#0a5f68" rough={0.55} />
-      </mesh>
-      <mesh position={[0.08, 0.98, -0.05]} castShadow>
-        <sphereGeometry args={[0.17, 20, 16]} />
-        <Clay color="#f4f1de" rough={0.7} />
-      </mesh>
     </group>
   </group>
 );
 
 export const Milo: React.FC<{p: Pose}> = ({p}) => (
   <group position={[p.x, p.y, 0]} rotation={[0, p.rotY, 0]} scale={[p.squashX, p.squashY, 1]}>
-    <Leg side={-1} rotX={p.legL} color="#b8a6e8" shoe="#f4f1de" />
-    <Leg side={1} rotX={p.legR} color="#b8a6e8" shoe="#f4f1de" />
-    {/* tall capsule body */}
-    <mesh position={[0, 0.08, 0]} scale={[0.92, 1, 0.88]} castShadow>
-      <capsuleGeometry args={[0.66, 0.62, 10, 32]} />
-      <Clay color="#b8a6e8" />
+    <Leg side={-1} rotX={p.legL} color="#7fd8b8" shoe="#f5821f" />
+    <Leg side={1} rotX={p.legR} color="#7fd8b8" shoe="#f5821f" />
+    {/* badan kapsul oranye tinggi */}
+    <mesh position={[0, 0.14, 0]} scale={[0.9, 1.04, 0.86]} castShadow>
+      <capsuleGeometry args={[0.66, 0.72, 14, 40]} />
+      <Clay color="#f68b1f" />
     </mesh>
-    {/* mint pajama shell */}
-    <mesh position={[0, -0.02, 0.012]} scale={[0.935, 1.01, 0.895]} castShadow>
-      <capsuleGeometry args={[0.66, 0.5, 10, 32]} />
-      <Clay color="#9fe3c0" rough={0.45} />
+    {/* piyama mint: shell bawah */}
+    <mesh position={[0, -0.16, 0.015]} scale={[0.925, 1.0, 0.885]} castShadow>
+      <capsuleGeometry args={[0.66, 0.52, 14, 40]} />
+      <Clay color="#7fd8b8" rough={0.32} />
     </mesh>
-    {/* face patch so lavender head shows above pajama */}
-    <mesh position={[0, 0.52, 0.10]} scale={[0.94, 0.9, 0.9]} castShadow>
-      <sphereGeometry args={[0.62, 36, 26]} />
-      <Clay color="#b8a6e8" />
-    </mesh>
-    {/* pajama stripes + buttons */}
-    {[-0.55, -0.28, -0.01].map((yy) => (
-      <mesh key={yy} position={[0, yy, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[0.94, 0.9, 1]}>
-        <torusGeometry args={[0.62, 0.035, 10, 36]} />
-        <Clay color="#ffffff" rough={0.5} />
+    {/* kerah piyama V */}
+    {([-1, 1] as const).map((sd) => (
+      <mesh key={sd} position={[sd * 0.17, 0.34, 0.52]} rotation={[0.25, sd * 0.25, sd * 0.65]} scale={[1, 1, 0.45]} castShadow>
+        <capsuleGeometry args={[0.075, 0.3, 6, 14]} />
+        <Clay color="#63c79e" rough={0.35} />
       </mesh>
     ))}
-    {[0.18, -0.08, -0.34].map((yy) => (
+    {/* garis kancing + kancing putih */}
+    <mesh position={[0, -0.18, 0.585]} scale={[0.35, 1, 0.3]}>
+      <capsuleGeometry args={[0.05, 0.62, 6, 12]} />
+      <Clay color="#63c79e" rough={0.4} />
+    </mesh>
+    {[0.08, -0.18, -0.44].map((yy) => (
       <mesh key={yy} position={[0, yy, 0.60]}>
-        <sphereGeometry args={[0.045, 12, 10]} />
-        <Clay color="#0e7c86" />
+        <sphereGeometry args={[0.048, 16, 12]} />
+        <Clay color="#ffffff" rough={0.25} />
       </mesh>
     ))}
-    <Arm side={-1} rotX={p.armL} rotZ={p.armLZ} color="#b8a6e8" sleeve="#9fe3c0" />
-    <Arm side={1} rotX={p.armR} rotZ={p.armRZ} color="#b8a6e8" sleeve="#9fe3c0" />
-    <group position={[0, 0.52, 0.10]} rotation={[p.headTilt, p.headTurn, 0]}>
-      <Eye x={-0.23} open={p.eyeOpen} scale={p.eyeScale} px={p.pupilX} py={p.pupilY} />
-      <Eye x={0.23} open={p.eyeOpen} scale={p.eyeScale} px={p.pupilX} py={p.pupilY} />
-      <Brows y={p.browY} angry={p.browAngry} color="#4a3577" />
-      <mesh position={[-0.44, -0.16, 0.46]} scale={[1, 0.7, 0.4]}>
-        <sphereGeometry args={[0.10, 16, 12]} />
-        <Clay color="#cdbcf2" />
-      </mesh>
-      <mesh position={[0.44, -0.16, 0.46]} scale={[1, 0.7, 0.4]}>
-        <sphereGeometry args={[0.10, 16, 12]} />
-        <Clay color="#cdbcf2" />
-      </mesh>
+    {/* kantong dada */}
+    <mesh position={[0.3, -0.02, 0.52]} rotation={[0.15, 0.3, 0]} scale={[1, 1.05, 0.35]} castShadow>
+      <boxGeometry args={[0.24, 0.26, 0.1]} />
+      <Clay color="#6fceaa" rough={0.38} />
+    </mesh>
+    <Arm side={-1} rotX={p.armL} rotZ={p.armLZ} color="#f68b1f" sleeve="#7fd8b8" />
+    <Arm side={1} rotX={p.armR} rotZ={p.armRZ} color="#f68b1f" sleeve="#7fd8b8" />
+    <group position={[0, 0.56, 0.08]} rotation={[p.headTilt, p.headTurn, 0]}>
+      <Eye x={-0.23} open={p.eyeOpen} scale={p.eyeScale * 1.05} px={p.pupilX} py={p.pupilY} />
+      <Eye x={0.23} open={p.eyeOpen} scale={p.eyeScale * 1.05} px={p.pupilX} py={p.pupilY} />
+      {/* kelopak berat sayu: tutup atas mata, makin turun saat eyeOpen kecil */}
+      {p.eyeOpen >= 0.3 && ([-1, 1] as const).map((sd) => (
+        <mesh key={sd} position={[sd * 0.23, 0.16 + 0.16 * Math.min(1, p.eyeOpen), 0.60]} scale={[1.08, 0.5, 0.7]}>
+          <sphereGeometry args={[0.155, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
+          <Clay color="#f68b1f" />
+        </mesh>
+      ))}
+      <Brows y={p.browY} angry={p.browAngry} color="#5a3418" />
+      {/* pipi oranye muda */}
+      {([-1, 1] as const).map((sd) => (
+        <mesh key={sd} position={[sd * 0.43, -0.15, 0.47]} scale={[1, 0.85, 0.38]}>
+          <sphereGeometry args={[0.115, 24, 18]} />
+          <Clay color="#ffab5e" rough={0.35} />
+        </mesh>
+      ))}
       <Mouth kind={p.mouth} s={p.mouthScale} />
-      {/* messy dark-purple tuft */}
-      {[[0, 0.62, 0, 0.2], [-0.22, 0.56, 0.05, -0.5], [0.24, 0.57, -0.02, 0.55], [0.05, 0.68, -0.14, 0.1]].map(([x, y, z, r], i) => (
-        <mesh key={i} position={[x, y, z]} rotation={[0, 0, r]} castShadow>
-          <capsuleGeometry args={[0.11, 0.24, 6, 14]} />
-          <Clay color="#4a3577" rough={0.5} />
+      {/* rambut coklat menyapu ke samping */}
+      {[[0.02, 0.60, 0.02, -1.15, 0.30], [-0.28, 0.55, 0.06, -1.35, 0.24], [0.30, 0.58, -0.02, -0.95, 0.26],
+        [-0.08, 0.70, -0.08, -1.05, 0.28], [0.42, 0.48, -0.10, -0.55, 0.2], [-0.44, 0.44, -0.06, -1.5, 0.18]].map(([x, y, z, r, len], i) => (
+        <mesh key={i} position={[x, y, z]} rotation={[0.15, 0, r]} scale={[1, 1, 0.62]} castShadow>
+          <capsuleGeometry args={[0.085, len, 8, 18]} />
+          <Clay color="#5a3418" rough={0.38} />
         </mesh>
       ))}
     </group>
