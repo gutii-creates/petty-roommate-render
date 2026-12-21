@@ -34,40 +34,40 @@ const base = (t: number, x: number): Pose => ({
 });
 // talking mouth flap
 const talk = (p: Pose, t: number, on = true): Pose => on
-  ? {...p, mouth: 'o' as const, mouthScale: 0.72 + (0.5 - 0.5 * Math.cos(t * 5.0)) * 0.16} // mulut bicara terlihat, tetap pelan
+  ? {...p, mouth: 'o' as const, mouthScale: 0.72 + (0.5 - 0.5 * Math.cos(t * 8.5)) * 0.18} // mulut bicara cepat tegas
   : p;
-const blink = (p: Pose, t: number): Pose => ({...p, eyeOpen: Math.min(p.eyeOpen, 1 - 0.8 * Math.sin(seg(t % 2.9, 2.72, 2.9) * Math.PI))});
+const blink = (p: Pose, t: number): Pose => ({...p, eyeOpen: Math.min(p.eyeOpen, 1 - 0.8 * Math.sin(seg(t % 2.2, 2.05, 2.2) * Math.PI))});
 // ---------- animasi hidup tapi halus (tanpa pantulan/overshoot/jedak-jeduk) ----------
 // Napas ±1%, ayun badan ±0,015, gestur tangan bergantian tiap frasa, anggukan +
 // menoleh pelan, mata melirik. Semua sinus pelan satu arah, bukan spring.
 const alive = (p: Pose, t: number, phase = 0, amp = 1): Pose => {
   const breath = Math.sin(t * 1.7 + phase);
-  const sway = Math.sin(t * 0.9 + phase * 1.7);
-  const gest = Math.sin(t * 2.4 + phase);
+  const sway = Math.sin(t * 1.4 + phase * 1.7);
+  const gest = Math.sin(t * 4.4 + phase); // gestur ~1,8x lebih cepat
   return {...p,
     y: p.y + sway * 0.015 * amp,
     rotY: p.rotY + sway * 0.05 * amp,
     squashY: p.squashY * (1 + breath * 0.01 * amp),
     squashX: p.squashX * (1 - breath * 0.006 * amp),
-    headTilt: p.headTilt + Math.sin(t * 1.9 + phase * 2.1) * 0.045 * amp,
-    headTurn: p.headTurn + Math.sin(t * 0.7 + phase) * 0.12 * amp,
-    pupilX: p.pupilX + Math.sin(t * 0.7 + phase) * 0.02 * amp,
-    pupilY: p.pupilY + Math.sin(t * 1.1 + phase * 2) * 0.012 * amp,
-    armL: p.armL + gest * 0.22 * amp,
-    armR: p.armR - gest * 0.22 * amp,
-    armLZ: p.armLZ + (0.5 - 0.5 * Math.cos(t * 2.4 + phase)) * 0.28 * amp,
-    armRZ: p.armRZ + (0.5 + 0.5 * Math.cos(t * 2.4 + phase)) * 0.28 * amp,
+    headTilt: p.headTilt + Math.sin(t * 3.4 + phase * 2.1) * 0.055 * amp,
+    headTurn: p.headTurn + Math.sin(t * 1.4 + phase) * 0.14 * amp,
+    pupilX: p.pupilX + Math.sin(t * 1.4 + phase) * 0.025 * amp,
+    pupilY: p.pupilY + Math.sin(t * 2.0 + phase * 2) * 0.014 * amp,
+    armL: p.armL + gest * 0.30 * amp,
+    armR: p.armR - gest * 0.30 * amp,
+    armLZ: p.armLZ + (0.5 - 0.5 * Math.cos(t * 4.4 + phase)) * 0.36 * amp,
+    armRZ: p.armRZ + (0.5 + 0.5 * Math.cos(t * 4.4 + phase)) * 0.36 * amp,
     legL: p.legL + Math.sin(t * 1.7 + phase) * 0.03 * amp,
     legR: p.legR - Math.sin(t * 1.7 + phase) * 0.03 * amp,
   };
 };
 // jalan halus: langkah kaki kecil + ayun lengan berlawanan + badan naik ±0,015
-const walk = (p: Pose, t: number, phase = 0, speed = 5, amp = 1): Pose => {
+const walk = (p: Pose, t: number, phase = 0, speed = 8.5, amp = 1): Pose => {
   const s = Math.sin(t * speed + phase);
   return {...p,
     y: p.y + (0.5 - 0.5 * Math.cos(t * speed * 2 + phase)) * 0.03 * amp,
-    legL: s * 0.38 * amp, legR: -s * 0.38 * amp,
-    armL: p.armL - s * 0.3 * amp, armR: p.armR + s * 0.3 * amp,
+    legL: s * 0.46 * amp, legR: -s * 0.46 * amp,
+    armL: p.armL - s * 0.38 * amp, armR: p.armR + s * 0.38 * amp,
     headTilt: p.headTilt + s * 0.03 * amp,
   };
 };
@@ -197,7 +197,7 @@ const Overlay: React.FC<{t: number}> = ({t}) => {
   const s = SEGS[segIdx];
   const local = t - s.start;
   const speaking = local >= 0 && local <= s.dur;
-  const pop = 1 + Math.sin(t * 1.7) * 0.02; // avatar bernapas pelan, tanpa pop
+  const pop = 1; // avatar diam total
   const slide = 1; // kartu diam, tanpa slide/pop
   // caption: phrase window by char-proportional timing
   const words = s.text.split(' ');
@@ -247,7 +247,7 @@ const Overlay: React.FC<{t: number}> = ({t}) => {
           <Avatar sp={s.sp} pop={pop} />
           <div style={{display: 'flex', alignItems: 'center', gap: 7, height: 84}}>
             {Array.from({length: 22}).map((_, i) => {
-              const h = speaking ? 26 + ((i * 37) % 5) * 6 + Math.sin(t * 5 + i * 0.9) * 7 : 16; // waveform mengalir pelan
+              const h = speaking ? 30 + ((i * 37) % 5) * 8 : 16; // waveform diam, tidak berubah-ubah
               return <div key={i} style={{
                 width: 11, height: h, borderRadius: 6,
                 background: i % 3 === 0 ? '#0e7c86' : '#f5821f',
@@ -551,7 +551,7 @@ const AlarmClock: React.FC<{pos:[number,number,number]; color?:string; s?:number
   </group>
 );
 const BeepRings: React.FC<{pos:[number,number,number]; t?:number}> = ({pos,t=0}) => (
-  <group position={pos} scale={1 + Math.sin(t * 6) * 0.1}>
+  <group position={pos}>
     {[0.55,0.8].map((r)=>(
       <mesh key={r} rotation={[0,0,0.6]}>
         <torusGeometry args={[r,0.028,8,32,Math.PI*0.9]} />
@@ -571,7 +571,7 @@ const Phone: React.FC<{pos:[number,number,number]; rotZ?:number; del?:number}> =
   </group>
 );
 const Sticky: React.FC<{pos:[number,number,number]; color:string; rotZ:number; t?:number}> = ({pos,color,rotZ,t=0}) => (
-  <B pos={pos} size={[0.34,0.34,0.02]} color={color} rot={[Math.sin(t * 1.8 + pos[0] * 3) * 0.07,0,rotZ + Math.sin(t * 1.8 + pos[0] * 3) * 0.04]} rough={0.85} />
+  <B pos={pos} size={[0.34,0.34,0.02]} color={color} rot={[0,0,rotZ]} rough={0.85} />
 );
 const Shoe: React.FC<{pos:[number,number,number]}> = ({pos}) => (
   <group position={pos}>
@@ -602,7 +602,7 @@ const Pillow: React.FC<{x:number; y?:number}> = ({x,y=-0.62}) => (
   <B pos={[x,y,-0.25]} size={[1.15,0.42,0.55]} color="#ffffff" rot={[0,0,0.05]} rough={0.95} />
 );
 const Zzz: React.FC<{pos:[number,number,number]; t?:number}> = ({pos,t=0}) => (
-  <group position={[pos[0] + Math.sin(t * 0.8) * 0.05, pos[1] + Math.sin(t * 1.1) * 0.07, pos[2]]}>
+  <group position={pos}>
     {[0,1,2].map((i)=>(
       <group key={i} position={[i*0.24,i*0.26,0]} scale={0.7+i*0.35}>
         <B pos={[0,0.11,0]} size={[0.3,0.07,0.03]} color="#bfe8ff" />
@@ -749,13 +749,13 @@ const Scene: React.FC<{t: number}> = ({t}) => {
 
   if (idx === 0) {
     // hook: Pip awake in bed, Milo asleep other side, alarm ringing between
-    const wake = easeInOut(seg(lt, 1.6, 2.6));
+    const wake = easeInOut(seg(lt, 1.4, 1.9));
     pip = talk({...pip, x: -0.88, y: -0.32, rotY: 0.3,
       eyeOpen: lerp(0.15, 1, wake), eyeScale: lerp(1, 1.22, wake),
-      browY: lerp(0, 0.14, wake), browAngry: easeInOut(seg(lt, 3.2, 4.2)) * 0.8,
+      browY: lerp(0, 0.14, wake), browAngry: easeInOut(seg(lt, 2.8, 3.1)) * 0.8,
       mouth: lt < 2.4 ? 'closed' : 'frown', mouthScale: 1.05,
       headTurn: 0.35 * wake, pupilX: 0.04 * wake,
-      armLZ: 1.5, armRZ: 1.5, armL: -0.4 + Math.sin(lt * 3.2) * 0.18 * (1 - wake), armR: -0.4 - Math.sin(lt * 3.2) * 0.18 * (1 - wake)}, t, lt > 2.6);
+      armLZ: 1.5, armRZ: 1.5, armL: -0.4 + Math.sin(lt * 5.5) * 0.22 * (1 - wake), armR: -0.4 - Math.sin(lt * 5.5) * 0.22 * (1 - wake)}, t, lt > 2.6);
     milo = {...milo, eyeOpen: 0.05, mouth: 'o', mouthScale: 0.5, headTilt: 0.05, armLZ: 0.45, armRZ: 0.45};
     showMilo = false; // Milo REBAHAN tidur nyenyak, mata tertutup
     extras.push(<SplitWall key="wall" />);
@@ -768,13 +768,13 @@ const Scene: React.FC<{t: number}> = ({t}) => {
     extras.push(<group key="z" position={[0.52,0.3,0.6]} scale={0.55}><Zzz pos={[0,0,0]} t={t} /></group>);
   } else if (idx === 1) {
     // hallway: Pip knocks, sticky notes, Milo peeks sleepy, running shoes untouched
-    const knock = easeInOut(seg(lt, 0.4, 1.2));
-    const knockPulse = Math.sin(lt * 7) * 0.2 * knock * (1 - easeInOut(seg(lt, 3.6, 4.4)));
+    const knock = easeInOut(seg(lt, 0.2, 0.55));
+    const knockPulse = Math.sin(lt * 11) * 0.26 * knock * (1 - easeInOut(seg(lt, 3.4, 3.7)));
     pip = talk({...pip, x: -0.75 + knock * 0.12, rotY: 0.45, browAngry: 0.55, browY: -0.04,
       headTilt: knockPulse * 0.12, headTurn: 0.3,
       mouth: 'frown', mouthScale: 0.95,
       armR: lerp(-0.4, -2.15, knock) + knockPulse, armRZ: -0.45, armL: 0.25, armLZ: 0.8}, t, lt > 1.4);
-    milo = {...milo, x: 1.35 + Math.sin(lt * 0.9) * 0.09, rotY: -0.35, eyeOpen: 0.45, headTilt: 0.14 + Math.sin(lt * 1.3) * 0.05, headTurn: -0.25, pupilX: -0.04,
+    milo = {...milo, x: 1.35 + Math.sin(lt * 1.8) * 0.12, rotY: -0.35, eyeOpen: 0.45, headTilt: 0.14 + Math.sin(lt * 2.4) * 0.06, headTurn: -0.25, pupilX: -0.04,
       mouth: 'o', mouthScale: 0.6, armLZ: 0.6, armRZ: 0.6};
     const notes: Array<[number,number,string,number]> = [
       [0.72,1.35,'#f4d35e',-0.1],[1.25,1.5,'#f4a9c8',0.12],[1.55,1.05,'#a8e6cf',-0.06],
@@ -790,32 +790,31 @@ const Scene: React.FC<{t: number}> = ({t}) => {
       ...base(t, 0), y: 0.12, eyeScale: 1.12,
       browAngry: idx === 2 ? 0.75 : 0.15, browY: idx === 3 ? 0.12 : 0,
       headTilt: 0.03, armL: -0.5, armR: -0.5, armLZ: 1.5, armRZ: 1.5,
-    }, t), t, kind * 1.3, 1.15)} />);
+    }, t), t, kind * 1.3, 1.35)} />);
     pip = {...pip, x: -1.58, y: -0.25, rotY: 0.5, mouth: idx === 7 ? 'smirk' : 'o', mouthScale: 0.8, eyeScale: 1.1};
     milo = {...milo, x: 1.68, y: -0.2, rotY: -0.5, mouth: 'frown', browY: 0.1, eyeOpen: 0.35, headTilt: 0.12};
   } else if (idx === 4) {
     // kitchen morning: Pip with box of ten clocks, plotting smile
     showMilo = false;
-    const lift = easeInOut(seg(lt, 1.8, 3.0));
-    pip = talk({...pip, x: lerp(-1.55, -0.85, easeInOut(seg(lt, 0.2, 1.8))), rotY: 0.3, mouth: 'smirk', mouthScale: 1.05,
+    const lift = easeInOut(seg(lt, 1.5, 2.0));
+    pip = talk({...pip, x: lerp(-1.55, -0.85, easeInOut(seg(lt, 0.1, 1.0))), rotY: 0.3, mouth: 'smirk', mouthScale: 1.05,
       eyeOpen: 0.8, browY: 0.06, headTilt: 0.05,
       armL: lerp(0.2, -1.35, lift), armR: lerp(0.2, -1.35, lift),
       armLZ: lerp(0.6, -0.55, lift), armRZ: lerp(0.6, -0.55, lift)}, t);
-    if (lt < 2.0) pip = walk(pip, t, 0, 5.5, 1 - easeInOut(seg(lt, 1.5, 2.0)));
-    extras.push(<ClockBox key="box" pos={[0.75, lerp(-0.95, -0.55, lift) + Math.sin(t * 1.7) * 0.02 * lift, 0.85]} />);
+    if (lt < 1.4) pip = walk(pip, t, 0, 9, 1 - easeInOut(seg(lt, 1.0, 1.4)));
+    extras.push(<ClockBox key="box" pos={[0.75, lerp(-0.95, -0.55, lift), 0.85]} />);
     extras.push(<AlarmClock key="a1" pos={[1.7, -0.85, 0.7]} s={0.8} color="#f4a9c8" />);
     extras.push(<AlarmClock key="a2" pos={[-1.85, -0.85, 0.7]} s={0.8} color="#3a6bd9" rotZ={-0.1} />);
-    camX = 0.1;
   } else if (idx === 5) {
     // Milo's room: Pip plants clocks, Milo fast asleep
-    const plant = easeInOut(seg(lt, 0.6, 2.2));
-    const roam = easeInOut(seg(lt, 2.2, 3.0));
-    pip = talk({...pip, x: lerp(-1.5, -0.55, plant) + Math.sin(lt * 1.15) * 0.7 * roam,
-      rotY: 0.5 + Math.cos(lt * 1.15) * 0.35 * roam,
-      mouth: 'smirk', mouthScale: 0.9, eyeOpen: 0.85, headTilt: 0.1 + Math.sin(lt * 2.2) * 0.05,
-      headTurn: Math.cos(lt * 1.15) * 0.2 * roam,
-      armR: lerp(0.2, -1.8, plant) + Math.sin(lt * 3.4) * 0.22 * plant, armRZ: -0.5, armL: -0.5, armLZ: 0.9}, t, lt > 2.4);
-    pip = walk(pip, t, 0, 5.5, Math.max(plant * (1 - roam), roam * 0.85));
+    const plant = easeInOut(seg(lt, 0.3, 1.2));
+    const roam = easeInOut(seg(lt, 1.4, 1.8));
+    pip = talk({...pip, x: lerp(-1.5, -0.55, plant) + Math.sin(lt * 2.0) * 0.7 * roam,
+      rotY: 0.5 + Math.cos(lt * 2.0) * 0.35 * roam,
+      mouth: 'smirk', mouthScale: 0.9, eyeOpen: 0.85, headTilt: 0.1 + Math.sin(lt * 3.8) * 0.06,
+      headTurn: Math.cos(lt * 2.0) * 0.2 * roam,
+      armR: lerp(0.2, -1.8, plant) + Math.sin(lt * 6.0) * 0.28 * plant, armRZ: -0.5, armL: -0.5, armLZ: 0.9}, t, lt > 2.4);
+    pip = walk(pip, t, 0, 9, Math.max(plant * (1 - roam), roam * 0.85));
     showMilo = false; // Milo pergi siang hari, kamarnya kosong
     extras.push(<ClockBox key="box" pos={[-1.7, -0.95, 0.8]} />);
     if (lt > 1.2) extras.push(<AlarmClock key="a1" pos={[0.55, -0.35, 0.95]} s={0.72} />);
@@ -823,21 +822,21 @@ const Scene: React.FC<{t: number}> = ({t}) => {
       extras.push(<AlarmClock key="a2" pos={[-1.75, -0.72, 0.75]} s={0.6} color="#2e7d74" />); }
     if (lt > 4.0) extras.push(<AlarmClock key="a3" pos={[1.15, 0.15, 0.55]} s={0.72} color="#3a6bd9" rotZ={0.15} />);
   } else if (idx === 6) {
-    const point = easeInOut(seg(lt, 0.3, 1.0));
+    const point = easeInOut(seg(lt, 0.15, 0.5));
     pip = talk({...pip, x: -0.45, rotY: 0.1, eyeScale: 1.15, mouth: 'grin', mouthScale: 1,
       armR: lerp(0, -1.55, point), armRZ: lerp(0.3, -0.15, point),
       armL: -0.4, armLZ: 1.6, headTilt: 0.03}, t);
     milo = {...milo, x: 1.25, rotY: -0.3, mouth: 'frown', eyeOpen: 0.45, headTilt: 0.12,
       armLZ: 1.7, armRZ: 1.7, armL: -0.5, armR: -0.5};
-    extras.push(<AlarmClock key="ac" pos={[0.45, 1.7 + Math.sin(t * 1.6) * 0.04, 0.8]} s={0.85} ring={t} />);
+    extras.push(<AlarmClock key="ac" pos={[0.45, 1.7, 0.8]} s={0.85} ring={t} />);
   } else if (idx === 8) {
     // dawn: alarms cascade, Milo awake hunting, Pip peeks smug
-    const hunt = easeInOut(seg(lt, 2.8, 5.2));
-    const rise = easeInOut(seg(lt, 1.5, 3.1)); // rebahan -> duduk -> berdiri, halus satu arah
-    const huntRun = easeInOut(seg(lt, 3.4, 4.2));
-    milo = {...milo, x: lerp(1.1, 0.35, hunt) + Math.sin((lt - 3.4) * 1.9) * 0.75 * huntRun,
-      y: lerp(-0.3, 0.02, rise), rotY: (-0.4 + Math.cos((lt - 3.4) * 1.9) * 0.55 * huntRun) * rise,
-      eyeOpen: lerp(0.05, 1.05, easeInOut(seg(lt, 0.9, 2.1))), eyeScale: 1.2,
+    const hunt = easeInOut(seg(lt, 2.2, 3.6));
+    const rise = easeInOut(seg(lt, 1.2, 2.2)); // rebahan -> duduk -> berdiri, halus satu arah
+    const huntRun = easeInOut(seg(lt, 2.6, 3.0));
+    milo = {...milo, x: lerp(1.1, 0.35, hunt) + Math.sin((lt - 2.6) * 3.0) * 0.75 * huntRun,
+      y: lerp(-0.3, 0.02, rise), rotY: (-0.4 + Math.cos((lt - 2.6) * 3.0) * 0.55 * huntRun) * rise,
+      eyeOpen: lerp(0.05, 1.05, easeInOut(seg(lt, 0.7, 1.3))), eyeScale: 1.2,
       browY: 0.14 * rise, mouth: 'o', mouthScale: lerp(0.5, 1.1, rise), headTilt: lerp(0.05, -0.08, hunt),
       armL: lerp(0.3, -1.9, hunt), armR: lerp(0.3, -1.4, hunt), armLZ: lerp(0.45, 1.4, hunt), armRZ: lerp(0.45, 1.2, hunt)};
     pip = talk({...pip, x: -1.3, rotY: 0.5, mouth: 'smirk', mouthScale: 1.05,
@@ -847,7 +846,7 @@ const Scene: React.FC<{t: number}> = ({t}) => {
       extras.push(<Sleeper key="risem" who="milo" p={{...milo, eyeOpen: Math.max(milo.eyeOpen, 0.05)}}
         x={lerp(1.18, 0.75, rise)} y={lerp(-0.3, -0.12, rise)} rotZ={lerp(1.32, 0, rise)} s={lerp(0.88, 1, rise)} t={t} waking />);
     }
-    if (rise >= 1) milo = walk(milo, t, 0, 7, Math.max(hunt * (1 - huntRun), huntRun));
+    if (rise >= 1) milo = walk(milo, t, 0, 11, Math.max(hunt * (1 - huntRun), huntRun));
     extras.push(<AlarmClock key="a0" pos={[1.95, 0.35, 0.8]} s={0.95} ring={t} />);
     if (lt > 1.2) extras.push(<BeepRings key="b0" pos={[1.95, 0.35, 0.95]} t={t} />);
     extras.push(<AlarmClock key="a1" pos={[-0.35, -0.9, 0.85]} s={0.8} color="#2e7d74" rotZ={0.2} ring={lt > 2.6 ? t : 0} />);
@@ -856,11 +855,11 @@ const Scene: React.FC<{t: number}> = ({t}) => {
     if (lt > 2.6) extras.push(<BeepRings key="b1" pos={[-0.35, -0.9, 1.0]} t={t} />);
   } else if (idx === 9) {
     // quiet night: Milo deletes alarm on phone, Pip sleeps peacefully
-    const del = easeInOut(seg(lt, 1.2, 2.6));
+    const del = easeInOut(seg(lt, 0.8, 1.5));
     milo = talk({...milo, x: 0.95, y: -0.3, rotY: -0.35, eyeOpen: 0.85, headTilt: 0.16,
       mouth: lt > 3.4 ? 'grin' : 'closed', mouthScale: 0.85,
-      armR: lerp(0.2, -1.7, del) + Math.sin(lt * 6) * 0.09 * del * (1 - easeInOut(seg(lt, 4.6, 5.4))), armRZ: -0.45, armL: -1.2, armLZ: -0.5}, t, lt > 3.2 && lt < 5.2);
-    pip = {...pip, eyeOpen: lerp(0.35, 0.05, easeInOut(seg(lt, 2.8, 4.6))),
+      armR: lerp(0.2, -1.7, del) + Math.sin(lt * 10) * 0.11 * del * (1 - easeInOut(seg(lt, 4.6, 5.0))), armRZ: -0.45, armL: -1.2, armLZ: -0.5}, t, lt > 3.2 && lt < 5.2);
+    pip = {...pip, eyeOpen: lerp(0.35, 0.05, easeInOut(seg(lt, 2.6, 3.6))),
       mouth: 'grin', mouthScale: 0.75, headTilt: 0.05, armLZ: 0.45, armRZ: 0.45};
     showPip = false; // Pip REBAHAN tidur, mata tertutup
     extras.push(<SplitWall key="wall" />);
@@ -868,18 +867,18 @@ const Scene: React.FC<{t: number}> = ({t}) => {
     extras.push(<Sleeper key="sleepp" who="pip" p={pip} x={-0.98} t={t} waking={lt < 4.6} />);
     extras.push(<Pillow key="pm" x={0.95} />);
     extras.push(<Blanket key="bm" x={0.95} color="#7a4fd0" stripe="#f06bb4" />);
-    extras.push(<Phone key="ph" pos={[0.35, 0.35 + Math.sin(t * 1.7) * 0.015, 0.95]} rotZ={0.12 + Math.sin(lt * 6) * 0.02 * del} del={easeInOut(seg(lt, 2.2, 4.4))} />);
+    extras.push(<Phone key="ph" pos={[0.35, 0.35, 0.95]} rotZ={0.12} del={easeInOut(seg(lt, 1.6, 2.8))} />);
     if (lt > 4.8) extras.push(<Zzz key="z" pos={[-1.62, 0.28, 0.6]} t={t} />);
     extras.push(<AlarmClock key="ac" pos={[1.95, -0.9, 0.7]} s={0.8} color="#8a8a8a" rotZ={1.35} />);
   } else {
-    const shrug = easeInOut(seg(lt, 0.5, 1.6));
+    const shrug = easeInOut(seg(lt, 0.25, 0.8));
     pip = talk({...pip, x: -0.55, rotY: 0.12, eyeScale: 1.12, browY: 0.1,
       mouth: lt > 3.8 ? 'smirk' : 'o', mouthScale: 0.9,
-      armLZ: lerp(0.3, 2.1, shrug) + Math.sin(lt * 2.2) * 0.16 * shrug, armRZ: lerp(0.3, 2.1, shrug) + Math.sin(lt * 2.2) * 0.16 * shrug,
-      armL: -0.45 * shrug, armR: -0.45 * shrug, headTilt: (0.03 + Math.sin(lt * 1.4) * 0.05) * shrug}, t);
+      armLZ: lerp(0.3, 2.1, shrug) + Math.sin(lt * 4.0) * 0.18 * shrug, armRZ: lerp(0.3, 2.1, shrug) + Math.sin(lt * 4.0) * 0.18 * shrug,
+      armL: -0.45 * shrug, armR: -0.45 * shrug, headTilt: (0.03 + Math.sin(lt * 2.6) * 0.06) * shrug}, t);
     milo = {...milo, x: 1.15, rotY: -0.3, eyeOpen: 0.45, headTilt: 0.14, mouth: 'grin', mouthScale: 0.8,
-      armLZ: lerp(0.3, 1.9, shrug) + Math.sin(lt * 2.2 + 1) * 0.14 * shrug, armRZ: lerp(0.3, 1.9, shrug) + Math.sin(lt * 2.2 + 1) * 0.14 * shrug, armL: -0.4 * shrug, armR: -0.4 * shrug};
-    extras.push(<AlarmClock key="ac" pos={[0.3, 1.95 + Math.sin(t * 1.6) * 0.045, 0.8]} s={0.9} rotZ={Math.sin(t * 1.3) * 0.06} />);
+      armLZ: lerp(0.3, 1.9, shrug) + Math.sin(lt * 4.0 + 1) * 0.16 * shrug, armRZ: lerp(0.3, 1.9, shrug) + Math.sin(lt * 4.0 + 1) * 0.16 * shrug, armL: -0.4 * shrug, armR: -0.4 * shrug};
+    extras.push(<AlarmClock key="ac" pos={[0.3, 1.95, 0.8]} s={0.9} />);
     extras.push(<Zzz key="z" pos={[1.6, 1.0, 0.5]} t={t} />);
   }
 
@@ -904,7 +903,7 @@ export const Full: React.FC = () => {
   const {fps, width, height} = useVideoConfig();
   const t = frame / fps;
   const idx = Math.max(0, SEGS.findIndex((s, i) => t < (SEGS[i + 1]?.start ?? TOTAL)));
-  const camX = idx === 4 ? 0.1 : 0;
+  const camX = 0; // kamera diam total, latar stabil
   const dark = idx === 7;
   const night = idx === 0 || idx === 9;
   const bg = dark ? '#232a3d' : night ? '#3d4a7a' : idx === 8 ? '#f2c9a8' : idx === 3 ? '#cdbcf0' : idx === 10 ? '#d9c8f0' : '#f2d8ae';
